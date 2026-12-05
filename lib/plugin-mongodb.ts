@@ -598,34 +598,25 @@ scimgateway.modifyGroup = async (baseEntity, id, attrObj, ctx) => {
       throw new Error(`${action} error: ${JSON.stringify(attrObj)} - correct syntax is { "members": [...] }`)
     }
     for (const el of attrObj.members) {
-      if (el.operation && el.operation === 'delete') {
-        // delete member from group
-        if (!el.value) {
-          // members=[{"operation":"delete"}] => no value, delete all members
-          await groups.updateOne({ id: groupObj.id }, { $set: { members: [] } })
-          scimgateway.logDebug(baseEntity, `handling ${action} id=${id} deleted all members`)
-          isModified = true
-        } else {
-          await groups.updateMany({ id: groupObj.id }, { $pull: { members: { value: el.value } } })
-          scimgateway.logDebug(baseEntity, `handling ${action} id=${id} deleted from group: ${el.value}`)
-          isModified = true
+      if (!el.value) continue
+      if (el.operation === 'delete') { // delete member from group
+        await groups.updateMany({ id: groupObj.id }, { $pull: { members: { value: el.value } } })
+        scimgateway.logDebug(baseEntity, `handling ${action} id=${id} deleted from group: ${el.value}`)
+        isModified = true
+      } else { // add member to group
+        let usrs: any = []
+        try {
+          usrs = await users.find({ id: el.value }, { projection: { _id: 0 } }).toArray() // check if user exist
+        } catch (err: any) {
+          throw new Error(`${action} error: failed to find group id=${id} - ${err.message}`)
         }
-      } else { // Add member to group
-        if (el.value) {
-          let usrs: any = []
-          try {
-            usrs = await users.find({ id: el.value }, { projection: { _id: 0 } }).toArray() // check if user exist
-          } catch (err: any) {
-            throw new Error(`${action} error: failed to find group id=${id} - ${err.message}`)
+        if (usrs.length === 1 && usrs[0].id === el.value) {
+          if (!groupObj.members.some((element: Record<string, any>) => element.value === el.value)) {
+            await groups.updateMany({ id: groupObj.id }, { $push: { members: { display: usrs[0].displayName || el.value, value: el.value } } })
+            scimgateway.logDebug(baseEntity, `handling ${action} id=${id} added member to group: ${el.value}`)
+            isModified = true
           }
-          if (usrs.length === 1 && usrs[0].id === el.value) {
-            if (!groupObj.members.some((element: Record<string, any>) => element.value === el.value)) {
-              await groups.updateMany({ id: groupObj.id }, { $push: { members: { display: usrs[0].displayName || el.value, value: el.value } } })
-              scimgateway.logDebug(baseEntity, `handling ${action} id=${id} added member to group: ${el.value}`)
-              isModified = true
-            }
-          } else usersNotExist.push(el.value)
-        }
+        } else usersNotExist.push(el.value)
       }
     }
   }

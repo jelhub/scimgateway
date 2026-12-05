@@ -469,24 +469,20 @@ scimgateway.modifyGroup = async (baseEntity, id, attrObj, ctx) => {
       throw new Error(`${action} error: ${JSON.stringify(attrObj)} - correct syntax is { "members": [...] }`)
     }
     for (const el of attrObj.members) {
-      if (el.operation && el.operation === 'delete') { // delete member from group
-        if (!el.value) groupObj.members = [] // members=[{"operation":"delete"}] => no value, delete all members
-        else {
-          groupObj.members = groupObj.members.filter((element: Record<string, any>) => element.value !== el.value)
-        }
-      } else { // Add member to group
-        if (el.value) {
-          const getObj = { attribute: 'id', operator: 'eq', value: el.value }
-          const usrs: any = await scimgateway.getUsers(baseEntity, getObj, ['id', 'displayName'], ctx) // check if user exist
-          if (usrs && usrs.Resources && usrs.Resources.length === 1 && usrs.Resources[0].id === el.value) {
-            const newMember = {
-              display: usrs.Resources[0].displayName || el.value,
-              value: el.value,
-            }
-            const exists = groupObj.members.some((e: Record<string, any>) => (e.value === el.value))
-            if (!exists) groupObj.members.push(newMember)
-          } else usersNotExist.push(el.value)
-        }
+      if (!el.value) continue
+      if (el.operation === 'delete') { // delete member from group
+        groupObj.members = groupObj.members.filter((element: Record<string, any>) => element.value !== el.value)
+      } else { // add member to group
+        const getObj = { attribute: 'id', operator: 'eq', value: el.value }
+        const usrs: any = await scimgateway.getUsers(baseEntity, getObj, ['id', 'displayName'], ctx) // check if user exist
+        if (usrs && usrs.Resources && usrs.Resources.length === 1 && usrs.Resources[0].id === el.value) {
+          const newMember = {
+            display: usrs.Resources[0].displayName || el.value,
+            value: el.value,
+          }
+          const exists = groupObj.members.some((e: Record<string, any>) => (e.value === el.value))
+          if (!exists) groupObj.members.push(newMember)
+        } else usersNotExist.push(el.value)
       }
     }
   }
