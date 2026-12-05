@@ -2335,11 +2335,29 @@ export class ScimGateway {
       let finalScimdata: any
       const groups: Record<string, any>[] = []
       try {
+        if (handle.modifyMethod === 'modifyGroup') {
+          if (!Array.isArray(jsonBody.members) || jsonBody.members.length === 0) delete jsonBody.members
+        }
         if (jsonBody.Operations) [scimdata, err] = utilsScim.convertedScim20(jsonBody, this.multiValueTypes) // v2.0
         else [scimdata, err] = utilsScim.convertedScim(jsonBody, this.multiValueTypes) // v1.1
         logger.debug(`${gwName} convertedBody=${JSON.stringify(scimdata)}`, { baseEntity: ctx?.routeObj?.baseEntity })
         if (err) throw err
         delete scimdata.id
+        // remove all members - v2.0 {"op":"remove","path":"members"} or v1.1 {"meta":{"attributes":["members"]}} gives members='' and v2.0 {"op":"replace","value":{"members": []}} gives members=[]
+        // converted to explicit removal of current members - plugin only needs to handle add/remove of a member
+        if (handle.modifyMethod === 'modifyGroup' && (scimdata.members === '' || (Array.isArray(scimdata.members) && scimdata.members.length === 0))) {
+          const res = await (this as any)[handle.getMethod](baseEntity, { attribute: 'id', operator: 'eq', value: id }, ['id', 'members'], ctx.passThrough)
+          let groups: any[] = [] // plugin may return { Resources }, an array or a single object
+          if (Array.isArray(res?.Resources)) groups = res.Resources
+          else if (Array.isArray(res)) groups = res
+          else if (res && typeof res === 'object' && Object.keys(res).length > 0) groups = [res]
+          if (groups.length !== 1) {
+            const err = new Error(`Error: Group with ${'`id=' + id + '`'} does not exist.`)
+            err.name += '#404'
+            throw err
+          }
+          scimdata.members = (groups[0].members ?? []).filter((m: any) => m?.value).map((m: any) => ({ value: decodeURIComponent(m.value), operation: 'delete' }))
+        }
         if (scimdata.groups && Array.isArray(scimdata.groups) && handle.modifyMethod === 'modifyUser' && !this.config.scimgateway.scim.groupMemberOfUser) {
           if (typeof (this as any)[handler.groups.modifyMethod] !== 'function') throw new Error(`groups cannot be managed - plugin method ${handler.groups.modifyMethod}() is not implemented.`)
           for (let i = 0; i < scimdata.groups.length; i++) {
@@ -2361,13 +2379,9 @@ export class ScimGateway {
 
       try {
         let res: any
-        if (Array.isArray(scimdata.members) && scimdata.members.length === 0 && handle.modifyMethod === 'modifyGroup') {
-          res = await replaceUsrGrp(ctx.routeObj.handle, baseEntity, id, scimdata, this.config.scimgateway.scim.usePutSoftSync, ctx.passThrough, undefined)
-        } else {
-          logger.debug(`${gwName} calling ${handle.modifyMethod}`, { baseEntity: ctx?.routeObj?.baseEntity })
-          finalScimdata = structuredClone(scimdata)
-          res = await (this as any)[handle.modifyMethod](baseEntity, id, scimdata, ctx.passThrough)
-        }
+        logger.debug(`${gwName} calling ${handle.modifyMethod}`, { baseEntity: ctx?.routeObj?.baseEntity })
+        finalScimdata = structuredClone(scimdata)
+        res = await (this as any)[handle.modifyMethod](baseEntity, id, scimdata, ctx.passThrough)
 
         if (groups.length > 0 && handle.modifyMethod === 'modifyUser') { // modify user includes groups, add/remove group membership
           const updateGroup = async (groupsObj: Record<string, any>) => {
