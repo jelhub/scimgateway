@@ -152,10 +152,7 @@ scimgateway.getUsers = async (baseEntity, getObj, attributes, ctx) => {
       usersArr = users.chain().find(queryObj).data()
     } else {
       // optional - simpel filtering
-      if (typeof getObj.value === 'string' && (getObj.value.includes('-') || getObj.value.includes('/'))) {
-        const dt = Date.parse(getObj.value) // date string to timestamp
-        if (!isNaN(dt)) getObj.value = dt
-      }
+      getObj.value = toFilterValue(getObj.attribute, getObj.value)
       const queryObj: any = {}
       if (getObj.attribute.startsWith('urn:')) { // schema extension attribute e.g., urn:ietf:params:scim:schemas:extension:enterprise:2.0:User:manager.value
         const pos = getObj.attribute.lastIndexOf(':')
@@ -200,7 +197,6 @@ scimgateway.getUsers = async (baseEntity, getObj, attributes, ctx) => {
     throw new Error(`${action} error: logic for handling and/or filter is not implemented by plugin, not supporting: ${getObj.rawFilter}`)
   }
   // mandatory if-else logic - end
-
   if (!usersArr) throw new Error(`${action} error: mandatory if-else logic not fully implemented`)
 
   if (!getObj.startIndex) getObj.startIndex = 1
@@ -355,10 +351,7 @@ scimgateway.getGroups = async (baseEntity, getObj, attributes, ctx) => {
       groupsArr = groups.chain().find(queryObj).data()
     } else {
       // optional - simpel filtering
-      const dt = Date.parse(getObj.value)
-      if (!isNaN(dt)) { // date string to timestamp
-        getObj.value = dt
-      }
+      getObj.value = toFilterValue(getObj.attribute, getObj.value)
       const queryObj: any = {}
       queryObj[getObj.attribute] = {}
       queryObj[getObj.attribute][getObj.operator] = getObj.value
@@ -512,6 +505,14 @@ scimgateway.modifyGroup = async (baseEntity, id, attrObj, ctx) => {
 // =================================================
 // helpers
 // =================================================
+
+// meta dates as timestamps (numbers), all other attributes as received
+// only convert date filter values for those, e.g. "B-43" or "Group 1" would otherwise be parsed as dates
+const toFilterValue = (attribute: string, value: any) => {
+  if (typeof value !== 'string' || !['meta.created', 'meta.lastModified'].includes(attribute)) return value
+  const dt = Date.parse(value)
+  return isNaN(dt) ? value : dt
+}
 
 const stripLoki = (obj: Record<string, any>) => { // remove loki meta data and insert scim
   const retObj = JSON.parse(JSON.stringify(obj)) // new object - don't modify loki source

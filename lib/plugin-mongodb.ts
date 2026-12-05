@@ -199,10 +199,7 @@ scimgateway.getUsers = async (baseEntity, getObj, attributes, ctx) => {
       findObj = { groups: { value: getObj.value } }
     } else {
       // optional - simpel filtering
-      if (typeof getObj.value === 'string' && (getObj.value.includes('-') || getObj.value.includes('/'))) {
-        const dt = Date.parse(getObj.value) // date string to timestamp
-        if (!isNaN(dt)) getObj.value = dt
-      }
+      getObj.value = toFilterValue(getObj.attribute, getObj.value)
       findObj = {}
       if (getObj.attribute.startsWith('urn:')) { // schema extension attribute e.g., urn:ietf:params:scim:schemas:extension:enterprise:2.0:User:manager.value
         const pos = getObj.attribute.lastIndexOf(':')
@@ -439,10 +436,7 @@ scimgateway.getGroups = async (baseEntity, getObj, attributes, ctx) => {
       findObj = { members: { $elemMatch: { value: getObj.value } } }
     } else {
       // optional - simpel filtering
-      const dt = Date.parse(getObj.value)
-      if (!isNaN(dt)) { // date string to timestamp
-        getObj.value = dt
-      }
+      getObj.value = toFilterValue(getObj.attribute, getObj.value)
       findObj = {}
       findObj[getObj.attribute] = {}
       findObj[getObj.attribute][getObj.operator] = getObj.value
@@ -684,6 +678,14 @@ const getCtxAuth = (ctx: undefined | Record<string, any>) => {
   if (authType === 'Basic') [username, password] = (Buffer.from(authToken, 'base64').toString() || '').split(':')
   if (username) return [username, password] // basic auth
   else return [undefined, authToken] // bearer auth
+}
+
+// meta dates are stored as timestamps (numbers, see encodeDotDate), all other attributes as received
+// only convert date filter values for those, e.g. "B-43" or "Group 1" would otherwise be parsed as dates
+const toFilterValue = (attribute: string, value: any) => {
+  if (typeof value !== 'string' || !['meta.created', 'meta.lastModified'].includes(attribute)) return value
+  const dt = Date.parse(value)
+  return isNaN(dt) ? value : dt
 }
 
 const decodeDotDate = (obj: Record<string, any>) => { // replace dot with unicode
