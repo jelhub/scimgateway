@@ -1,1226 +1,1235 @@
 {
   "ServiceProviderConfigs": {
-  "schemas": ["urn:scim:schemas:core:1.0"],
-  "id": "urn:scim:schemas:core:1.0",
-  "patch": { "supported": true },
-  "bulk": {
-    "supported": true,
-    "maxOperations": 1000,
-    "maxPayloadSize": 1048576
-  },
-  "filter": {
-    "supported": true,
-    "maxResults": 200
-  },
-  "changePassword": { "supported": true },
-  "sort": { "supported": false },
-  "etag": { "supported": true },
-  "authenticationSchemes": [
-    {
-      "type": "httpbasic",
-      "name": "HTTP Basic",
-      "description": "Authentication scheme using the `HTTP Basic` standard",
-      "specURI": "http://www.rfc-editor.org/info/rfc2617",
-      "documentationUri": "https://elshaug.xyz",
-      "primary": true
+    "schemas": [
+      "urn:scim:schemas:core:1.0"
+    ],
+    "id": "urn:scim:schemas:core:1.0",
+    "patch": {
+      "supported": true
     },
-    {
-      "type": "oauthbearertoken",
-      "name": "OAuth Bearer Token",
-      "description": "Authentication scheme using the `OAuth Bearer Token` standard",
-      "specUri": "http://www.rfc-editor.org/info/rfc6750",
-      "documentationUri": "https://elshaug.xyz"
+    "bulk": {
+      "supported": true,
+      "maxOperations": 1000,
+      "maxPayloadSize": 1048576
     },
-    {
-      "type": "oauth2",
-      "name": "OAuth v2.0",
-      "description": "Authentication scheme using the `OAuth` standard",
-      "specUri": "http://tools.ietf.org/html/rfc6749",
-      "documentationUri": "https://elshaug.xyz"
-    }
-  ],
-  "xmlDataFormat": { "supported": false }
-},
-
-"ResourceType": {
-},
-
-"Schemas": {
-  "Resources": [
-    {
-      "name": "User",
-      "description": "SCIM core resource for representing users",
-      "schema": "urn:scim:schemas:core:1.0",
-      "endpoint": "Users",
-      "attributes": [
-        {
-          "name": "id",
-          "type": "string",
-          "multiValued": false,
-          "description": "Unique identifier for the SCIM Resource as defined by the Service Provider",
-          "schema": "urn:scim:schemas:core:1.0",
-          "readOnly": true,
-          "required": true,
-          "caseExact": false
-        },
-        {
-          "name": "meta",
-          "type": "complex",
-          "multiValued": false,
-          "description": "A `complex` type containing metadata about the resource.",
-          "schema": "urn:scim:schemas:core:1.0",
-          "readOnly": false,
-          "required": false,
-          "caseExact": false,
-          "subAttributes": [
-            {
-              "name": "created",
-              "type": "datetime",
-              "multiValued": false,
-              "description": "The date and time when the resource was added to the service provider.",
-              "readOnly": false,
-              "required": false,
-              "caseExact": false
-            },
-            {
-              "name": "lastModified",
-              "type": "datetime",
-              "multiValued": false,
-              "description": "The most recent date and time when the resource’s details were updated at the service provider.",
-              "readOnly": false,
-              "required": false,
-              "caseExact": false
-            },
-            {
-              "name": "location",
-              "type": "string",
-              "multiValued": false,
-              "description": "The URI of the Resource being returned",
-              "readOnly": false,
-              "required": false,
-              "caseExact": false
-            },
-            {
-              "name": "version",
-              "type": "string",
-              "multiValued": false,
-              "description": "The version of the Resource being returned",
-              "readOnly": false,
-              "required": false,
-              "caseExact": false
-            },
-            {
-              "name": "attributes",
-              "type": "string",
-              "multiValued": true,
-              "multiValuedAttributeChildName": "attribute",
-              "description": "The names of the attributes to remove from the resource during a `PATCH` operation.",
-              "readOnly": false,
-              "required": false,
-              "caseExact": false
-            }
-          ]
-        },
-        {
-          "name": "userName",
-          "type": "string",
-          "multiValued": false,
-          "description": "The user’s sign-in identifier. Required and unique across all users. This is NOT the user’s name. On create: if the request supplies a `userName`, use it as-is. Otherwise generate one from the full name (given name(s) and family name ): split into space-delimited tokens, join them with `.`, lowercase, and transliterate to plain ASCII (remove accents and expand ligatures: æ -> ae, ø -> o, å -> a, ä -> a, ö -> o, ü -> u, é -> e, è -> e, ñ -> n, ß -> ss). Then remove all characters except `a-z`, `0-9`, `.`, `-` and `_`, collapse repeated periods and trim leading/trailing periods. Example: `Åse Kari Kjærøy` -> `ase.kari.kjaeroy`. On HTTP 409 Conflict: if creation fails with `HTTP 409 Conflict` because `userName` is already taken (SCIM `scimType: uniqueness`), append a number, starting at 2, then retry. Example: `ase.kari.kjaeroy` -> `ase.kari.kjaeroy2`. Try numbers 2-5, then report failure. On update: do not change `userName` unless explicitly requested.",
-          "schema": "urn:scim:schemas:core:1.0",
-          "readOnly": false,
-          "required": true,
-          "caseExact": false
-        },
-        {
-          "name": "name",
-          "type": "complex",
-          "multiValued": false,
-          "description": "The user’s real name and its components, including given, family, and middle names, a formatted name, titles, and suffixes.",
-          "schema": "urn:scim:schemas:core:1.0",
-          "readOnly": false,
-          "required": false,
-          "caseExact": false,
-          "subAttributes": [
-            {
-              "name": "formatted",
-              "type": "string",
-              "multiValued": false,
-              "description": "The full name, including middle names, titles and suffixes, formatted for display.",
-              "readOnly": false,
-              "required": true,
-              "caseExact": false
-            },
-            {
-              "name": "familyName",
-              "type": "string",
-              "multiValued": false,
-              "description": "The family (last) name: the final token of the full name, unless family name is stated explicitly.",
-              "readOnly": false,
-              "required": true,
-              "caseExact": false
-            },
-            {
-              "name": "givenName",
-              "type": "string",
-              "multiValued": false,
-              "description": "The given (first, including middle) name(s): all tokens of the full name except the last, unless the given name is stated explicitly.",
-              "readOnly": false,
-              "required": false,
-              "caseExact": false
-            },
-            {
-              "name": "middleName",
-              "type": "string",
-              "multiValued": false,
-              "description": "The middle name(s).",
-              "readOnly": false,
-              "required": false,
-              "caseExact": false
-            },
-            {
-              "name": "honorificPrefix",
-              "type": "string",
-              "multiValued": false,
-              "description": "The honorific prefix (title), such as `Mr.` or `Dr.`",
-              "readOnly": false,
-              "required": false,
-              "caseExact": false
-            },
-            {
-              "name": "honorificSuffix",
-              "type": "string",
-              "multiValued": false,
-              "description": "The honorific suffix, such as `Jr.`",
-              "readOnly": false,
-              "required": false,
-              "caseExact": false
-            }
-          ]
-        },
-        {
-          "name": "displayName",
-          "type": "string",
-          "multiValued": false,
-          "description": "The user’s full name (`givenName` + `familyName`). On create: if not supplied, use `givenName` + space + `familyName`.",
-          "schema": "urn:scim:schemas:core:1.0",
-          "readOnly": false,
-          "required": false,
-          "caseExact": false
-        },
-        {
-          "name": "nickName",
-          "type": "string",
-          "multiValued": false,
-          "description": "The user’s casual name, if different from the given name.",
-          "schema": "urn:scim:schemas:core:1.0",
-          "readOnly": false,
-          "required": false,
-          "caseExact": false
-        },
-        {
-          "name": "profileUrl",
-          "type": "string",
-          "multiValued": false,
-          "description": "The URL of the user’s online profile page.",
-          "schema": "urn:scim:schemas:core:1.0",
-          "readOnly": false,
-          "required": false,
-          "caseExact": false
-        },
-        {
-          "name": "title",
-          "type": "string",
-          "multiValued": false,
-          "description": "The user’s job title.",
-          "schema": "urn:scim:schemas:core:1.0",
-          "readOnly": false,
-          "required": false,
-          "caseExact": false
-        },
-        {
-          "name": "userType",
-          "type": "string",
-          "multiValued": false,
-          "description": "The user’s organization relationship, such as `Employee` or `Contractor`.",
-          "schema": "urn:scim:schemas:core:1.0",
-          "readOnly": false,
-          "required": false,
-          "caseExact": false
-        },
-        {
-          "name": "preferredLanguage",
-          "type": "string",
-          "multiValued": false,
-          "description": "The user’s preferred written or spoken language (language tag).",
-          "schema": "urn:scim:schemas:core:1.0",
-          "readOnly": false,
-          "required": false,
-          "caseExact": false
-        },
-        {
-          "name": "locale",
-          "type": "string",
-          "multiValued": false,
-          "description": "The user’s default location for localizing currency, dates and numbers (language tag).",
-          "schema": "urn:scim:schemas:core:1.0",
-          "readOnly": false,
-          "required": false,
-          "caseExact": false
-        },
-        {
-          "name": "timezone",
-          "type": "string",
-          "multiValued": false,
-          "description": "The user’s time zone in IANA (Olson) format.",
-          "schema": "urn:scim:schemas:core:1.0",
-          "readOnly": false,
-          "required": false,
-          "caseExact": false
-        },
-        {
-          "name": "x509Certificates",
-          "type": "complex",
-          "multiValued": true,
-          "multiValuedAttributeChildName": "cert",
-          "description": "Certificates issued to the user.",
-          "schema": "urn:scim:schemas:core:1.0",
-          "readOnly": false,
-          "required": false,
-          "caseExact": false,
-          "subAttributes": [
-            {
-              "name": "value",
-              "type": "string",
-              "multiValued": false,
-              "description": "The X.509 certificate, base64 encoded (DER), as provided.",
-              "readOnly": false,
-              "required": true,
-              "caseExact": false
-            },
-            {
-              "name": "type",
-              "type": "string",
-              "multiValued": false,
-              "description": "A label for the certificate’s function. Optional.",
-              "readOnly": false,
-              "required": false,
-              "caseExact": false,
-              "canonicalValues": []
-            }
-          ]
-        },
-        {
-          "name": "active",
-          "type": "boolean",
-          "multiValued": false,
-          "description": "The user’s administrative status: `true` means enabled and `false` means disabled. On create: `true` unless otherwise stated. On modify: `false` to disable, `true` to enable.",
-          "schema": "urn:scim:schemas:core:1.0",
-          "readOnly": false,
-          "required": false,
-          "caseExact": false
-        },
-        {
-          "name": "password",
-          "type": "string",
-          "multiValued": false,
-          "description": "The user’s clear-text password, used to set an initial password or reset it. Never returned. Set only when a password is provided.",
-          "schema": "urn:scim:schemas:core:1.0",
-          "readOnly": false,
-          "required": false,
-          "caseExact": false
-        },
-        {
-          "name": "emails",
-          "type": "complex",
-          "multiValued": true,
-          "multiValuedAttributeChildName": "email",
-          "description": "The user’s email addresses, with types `work`, `home`, or `other`.",
-          "schema": "urn:scim:schemas:core:1.0",
-          "readOnly": false,
-          "required": false,
-          "caseExact": false,
-          "subAttributes": [
-            {
-              "name": "value",
-              "type": "string",
-              "multiValued": false,
-              "description": "The user’s email address, canonicalized to lowercase.",
-              "readOnly": false,
-              "required": true,
-              "caseExact": false
-            },
-            {
-              "name": "type",
-              "type": "string",
-              "multiValued": false,
-              "description": "A label for the address’s function: `work`, `home`, or `other`.",
-              "readOnly": false,
-              "required": false,
-              "caseExact": false,
-              "canonicalValues": [
-                { "value": "work" },
-                { "value": "home" },
-                { "value": "other" }
-              ]
-            }
-          ]
-        },
-        {
-          "name": "phoneNumbers",
-          "type": "complex",
-          "multiValued": true,
-          "multiValuedAttributeChildName": "phoneNumber",
-          "description": "The user’s phone numbers, with types `mobile`, `work`, `home`, `fax`, `pager`, or `other`.",
-          "schema": "urn:scim:schemas:core:1.0",
-          "readOnly": false,
-          "required": false,
-          "caseExact": false,
-          "subAttributes": [
-            {
-              "name": "value",
-              "type": "string",
-              "multiValued": false,
-              "description": "The user’s phone number, as provided.",
-              "readOnly": false,
-              "required": true,
-              "caseExact": false
-            },
-            {
-              "name": "type",
-              "type": "string",
-              "multiValued": false,
-              "description": "A label for the number’s function: `mobile`, `work`, `home`, `fax`, `pager`, or `other`.",
-              "readOnly": false,
-              "required": false,
-              "caseExact": false,
-              "canonicalValues": [
-                { "value": "mobile" },
-                { "value": "work" },
-                { "value": "home" },
-                { "value": "fax" },
-                { "value": "pager" },
-                { "value": "other" }
-              ]
-            }
-          ]
-        },
-        {
-          "name": "ims",
-          "type": "complex",
-          "multiValued": true,
-          "multiValuedAttributeChildName": "im",
-          "description": "The user’s instant messaging addresses.",
-          "schema": "urn:scim:schemas:core:1.0",
-          "readOnly": false,
-          "required": false,
-          "caseExact": false,
-          "subAttributes": [
-            {
-              "name": "value",
-              "type": "string",
-              "multiValued": false,
-              "description": "The user’s instant messaging address, as provided.",
-              "readOnly": false,
-              "required": true,
-              "caseExact": false
-            },
-            {
-              "name": "type",
-              "type": "string",
-              "multiValued": false,
-              "description": "The messaging service: `aim`, `gtalk`, `icq`, `xmpp`, `msn`, `skype`, `qq`, or `yahoo`.",
-              "readOnly": false,
-              "required": false,
-              "caseExact": false,
-              "canonicalValues": [
-                { "value": "aim" },
-                { "value": "gtalk" },
-                { "value": "icq" },
-                { "value": "xmpp" },
-                { "value": "msn" },
-                { "value": "skype" },
-                { "value": "qq" },
-                { "value": "yahoo" }
-              ]
-            }
-          ]
-        },
-        {
-          "name": "photos",
-          "type": "complex",
-          "multiValued": true,
-          "multiValuedAttributeChildName": "photo",
-          "description": "URLs of the user’s photos.",
-          "schema": "urn:scim:schemas:core:1.0",
-          "readOnly": false,
-          "required": false,
-          "caseExact": false,
-          "subAttributes": [
-            {
-              "name": "value",
-              "type": "string",
-              "multiValued": false,
-              "description": "A URL of the user’s photo, as provided.",
-              "readOnly": false,
-              "required": true,
-              "caseExact": false
-            },
-            {
-              "name": "type",
-              "type": "string",
-              "multiValued": false,
-              "description": "The photo’s function: `photo` or `thumbnail`.",
-              "readOnly": false,
-              "required": false,
-              "caseExact": false,
-              "canonicalValues": [
-                { "value": "photo" },
-                { "value": "thumbnail" }
-              ]
-            }
-          ]
-        },
-        {
-          "name": "addresses",
-          "type": "complex",
-          "multiValued": true,
-          "multiValuedAttributeChildName": "address",
-          "description": "The user’s physical mailing addresses, including known parts such as `formatted`, `streetAddress`, `locality`, `region`, `postalCode`, and `country`.",
-          "schema": "urn:scim:schemas:core:1.0",
-          "readOnly": false,
-          "required": false,
-          "caseExact": false,
-          "subAttributes": [
-            {
-              "name": "formatted",
-              "type": "string",
-              "multiValued": false,
-              "description": "The full mailing address, formatted for display or use with a mailing label. This attribute MAY contain newlines.",
-              "readOnly": false,
-              "required": false,
-              "caseExact": false
-            },
-            {
-              "name": "streetAddress",
-              "type": "string",
-              "multiValued": false,
-              "description": "The full street address, which may include house number, street name, PO BOX, and multi-line extended street address information. This attribute MAY contain newlines.",
-              "readOnly": false,
-              "required": false,
-              "caseExact": false
-            },
-            {
-              "name": "locality",
-              "type": "string",
-              "multiValued": false,
-              "description": "The city or locality.",
-              "readOnly": false,
-              "required": false,
-              "caseExact": false
-            },
-            {
-              "name": "region",
-              "type": "string",
-              "multiValued": false,
-              "description": "The state or region.",
-              "readOnly": false,
-              "required": false,
-              "caseExact": false
-            },
-            {
-              "name": "postalCode",
-              "type": "string",
-              "multiValued": false,
-              "description": "The zipcode or postal code.",
-              "readOnly": false,
-              "required": false,
-              "caseExact": false
-            },
-            {
-              "name": "country",
-              "type": "string",
-              "multiValued": false,
-              "description": "The country name.",
-              "readOnly": false,
-              "required": false,
-              "caseExact": false
-            },
-            {
-              "name": "type",
-              "type": "string",
-              "multiValued": false,
-              "description": "A label indicating the attribute’s function; e.g., `work`, `home` or `other`.",
-              "readOnly": false,
-              "required": false,
-              "caseExact": false,
-              "canonicalValues": [
-                { "value": "work" },
-                { "value": "home" },
-                { "value": "other" }
-              ]
-            }
-          ]
-        },
-        {
-          "name": "groups",
-          "type": "complex",
-          "multiValued": true,
-          "multiValuedAttributeChildName": "group",
-          "description": "Groups the user belongs to, whether directly or indirectly (through nested or dynamic membership). New entries are always direct; send only `value`. Only entries with type `direct` can be removed. The `groups.value` is the group’s `id`.",
-          "schema": "urn:scim:schemas:core:1.0",
-          "readOnly": false,
-          "required": false,
-          "caseExact": false,
-          "subAttributes": [
-            {
-              "name": "value",
-              "type": "string",
-              "multiValued": false,
-              "description": "The `id` of the group resource, not its name.",
-              "readOnly": false,
-              "required": true,
-              "caseExact": false
-            },
-            {
-              "name": "type",
-              "type": "string",
-              "multiValued": false,
-              "description": "`direct` or `indirect` membership. Set by the server.",
-              "readOnly": true,
-              "required": false,
-              "caseExact": false,
-              "canonicalValues": [
-                { "value": "direct" },
-                { "value": "indirect" }
-              ]
-            }
-          ]
-        },
-        {
-          "name": "entitlements",
-          "type": "complex",
-          "multiValued": true,
-          "multiValuedAttributeChildName": "entitlement",
-          "description": "The user’s assigned entitlements.",
-          "schema": "urn:scim:schemas:core:1.0",
-          "readOnly": false,
-          "required": false,
-          "caseExact": false,
-          "subAttributes": [
-            {
-              "name": "value",
-              "type": "string",
-              "multiValued": false,
-              "description": "The entitlement’s id, as listed by the service provider’s entitlement catalog.",
-              "readOnly": false,
-              "required": true,
-              "caseExact": false
-            },
-            {
-              "name": "type",
-              "type": "string",
-              "multiValued": false,
-              "description": "The entitlement’s type, as listed by the service provider’s entitlement catalog.",
-              "readOnly": false,
-              "required": false,
-              "caseExact": false
-            }
-          ]
-        },
-        {
-          "name": "roles",
-          "type": "complex",
-          "multiValued": true,
-          "multiValuedAttributeChildName": "role",
-          "description": "Roles assigned to the user.",
-          "schema": "urn:scim:schemas:core:1.0",
-          "readOnly": false,
-          "required": false,
-          "caseExact": false,
-          "subAttributes": [
-            {
-              "name": "value",
-              "type": "string",
-              "multiValued": false,
-              "description": "The role’s id, as listed by the service provider’s role catalog.",
-              "readOnly": false,
-              "required": true,
-              "caseExact": false
-            },
-            {
-              "name": "type",
-              "type": "string",
-              "multiValued": false,
-              "description": "The role’s type, as listed by the service provider’s role catalog.",
-              "readOnly": false,
-              "required": false,
-              "caseExact": false
-            }
-          ]
-        },
-        {
-          "name": "employeeNumber",
-          "type": "string",
-          "multiValued": false,
-          "description": "The user’s identifier assigned by the organization.",
-          "schema": "urn:scim:schemas:extension:enterprise:1.0",
-          "readOnly": false,
-          "required": false,
-          "caseExact": false
-        },
-        {
-          "name": "organization",
-          "type": "string",
-          "multiValued": false,
-          "description": "The user’s organization name.",
-          "schema": "urn:scim:schemas:extension:enterprise:1.0",
-          "readOnly": false,
-          "required": false,
-          "caseExact": false
-        },
-        {
-          "name": "division",
-          "type": "string",
-          "multiValued": false,
-          "description": "The user’s division name.",
-          "schema": "urn:scim:schemas:extension:enterprise:1.0",
-          "readOnly": false,
-          "required": false,
-          "caseExact": false
-        },
-        {
-          "name": "department",
-          "type": "string",
-          "multiValued": false,
-          "description": "The user’s department name.",
-          "schema": "urn:scim:schemas:extension:enterprise:1.0",
-          "readOnly": false,
-          "required": false,
-          "caseExact": false
-        },
-        {
-          "name": "manager",
-          "type": "complex",
-          "multiValued": false,
-          "description": "The user’s manager, referencing the `id` of the manager’s `User` resource.",
-          "schema": "urn:scim:schemas:extension:enterprise:1.0",
-          "readOnly": false,
-          "required": false,
-          "caseExact": false,
-          "subAttributes": [
-            {
-              "name": "managerId",
-              "type": "string",
-              "multiValued": false,
-              "description": "The manager’s `id` attribute. Never a `userName` or `displayName`. Set to \"\" to clear the manager.",
-              "readOnly": false,
-              "required": true,
-              "caseExact": false
-            },
-            {
-              "name": "displayName",
-              "type": "string",
-              "multiValued": false,
-              "description": "The manager’s name. `readOnly`.",
-              "readOnly": true,
-              "required": false,
-              "caseExact": false
-            }
-          ]
-        }
-      ],
-      "id": "urn:scim:schemas:core:1.0:User",
-      "meta": { "location": "/Schemas/urn:scim:schemas:core:1.0:User" }
+    "filter": {
+      "supported": true,
+      "maxResults": 200
     },
-    {
-      "name": "Group",
-      "description": "SCIM core resource for representing groups",
-      "schema": "urn:scim:schemas:core:1.0",
-      "endpoint": "Groups",
-      "attributes": [
-        {
-          "name": "id",
-          "type": "string",
-          "multiValued": false,
-          "description": "Unique identifier for the SCIM Resource as defined by the Service Provider",
-          "schema": "urn:scim:schemas:core:1.0",
-          "readOnly": true,
-          "required": true,
-          "caseExact": false
-        },
-        {
-          "name": "meta",
-          "type": "complex",
-          "multiValued": false,
-          "description": "A `complex` type containing metadata about the resource.",
-          "schema": "urn:scim:schemas:core:1.0",
-          "readOnly": false,
-          "required": false,
-          "caseExact": false,
-          "subAttributes": [
-            {
-              "name": "created",
-              "type": "datetime",
-              "multiValued": false,
-              "description": "The date and time when the resource was added to the service provider.",
-              "readOnly": false,
-              "required": false,
-              "caseExact": false
-            },
-            {
-              "name": "lastModified",
-              "type": "datetime",
-              "multiValued": false,
-              "description": "The most recent date and time when the resource’s details were updated at the service provider.",
-              "readOnly": false,
-              "required": false,
-              "caseExact": false
-            },
-            {
-              "name": "location",
-              "type": "string",
-              "multiValued": false,
-              "description": "The URI of the Resource being returned",
-              "readOnly": false,
-              "required": false,
-              "caseExact": false
-            },
-            {
-              "name": "version",
-              "type": "string",
-              "multiValued": false,
-              "description": "The version of the Resource being returned",
-              "readOnly": false,
-              "required": false,
-              "caseExact": false
-            },
-            {
-              "name": "attributes",
-              "type": "string",
-              "multiValued": true,
-              "multiValuedAttributeChildName": "attribute",
-              "description": "The names of the attributes to remove from the resource during a `PATCH` operation.",
-              "readOnly": false,
-              "required": false,
-              "caseExact": false
-            }
-          ]
-        },
-        {
-          "name": "displayName",
-          "type": "string",
-          "multiValued": false,
-          "description": "The name of the group. Required and unique across all groups.",
-          "schema": "urn:scim:schemas:core:1.0",
-          "readOnly": false,
-          "required": true,
-          "caseExact": false
-        },
-        {
-          "name": "members",
-          "type": "complex",
-          "multiValued": true,
-          "multiValuedAttributeChildName": "member",
-          "description": "Members of the group.",
-          "schema": "urn:scim:schemas:core:1.0",
-          "readOnly": false,
-          "required": false,
-          "caseExact": false,
-          "subAttributes": [
-            {
-              "name": "value",
-              "type": "string",
-              "multiValued": false,
-              "description": "The `id` of the member resource (`User` or `Group`), not a `userName` or `displayName`.",
-              "readOnly": false,
-              "required": true,
-              "caseExact": false
-            },
-            {
-              "name": "type",
-              "type": "string",
-              "multiValued": false,
-              "description": "The member resource type: `User` or `Group`. The server derives it from value",
-              "readOnly": false,
-              "required": false,
-              "caseExact": false,
-              "canonicalValues": [
-                { "value": "User" },
-                { "value": "Group" }
-              ]
-            }
-          ]
-        }
-      ],
-      "id": "urn:scim:schemas:core:1.0:Group",
-      "meta": { "location": "/Schemas/urn:scim:schemas:core:1.0:Group" }
+    "changePassword": {
+      "supported": true
     },
-    {
-      "name": "Role",
-      "description": "Roles supported by the endpoint. These are used as a lookup catalog for managing the user’s `roles` attribute.",
-      "schema": "urn:scim:schemas:custom:1.0:Role",
-      "endpoint": "Roles",
-      "attributes": [
-        {
-          "name": "id",
-          "type": "string",
-          "multiValued": false,
-          "description": "The role’s unique identifier.",
-          "schema": "urn:scim:schemas:custom:1.0:Role",
-          "readOnly": true,
-          "required": true,
-          "caseExact": false
-        },
-        {
-          "name": "displayName",
-          "type": "string",
-          "multiValued": false,
-          "description": "The role’s name.",
-          "schema": "urn:scim:schemas:custom:1.0:Role",
-          "readOnly": true,
-          "required": false,
-          "caseExact": false
-        },
-        {
-          "name": "type",
-          "type": "string",
-          "multiValued": false,
-          "description": "A tag used to categorize the role.",
-          "schema": "urn:scim:schemas:custom:1.0:Role",
-          "readOnly": true,
-          "required": false,
-          "caseExact": false
-        }
-      ],
-      "id": "urn:scim:schemas:custom:1.0:Role",
-      "meta": { "location": "/Schemas/urn:scim:schemas:custom:1.0:Role" }
+    "sort": {
+      "supported": false
     },
-    {
-      "name": "Entitlement",
-      "description": "Entitlements supported by the endpoint. These are used as a lookup catalog for managing the user’s `entitlements` attribute.",
-      "schema": "urn:scim:schemas:custom:1.0:Entitlement",
-      "endpoint": "Entitlements",
-      "attributes": [
-        {
-          "name": "id",
-          "type": "string",
-          "multiValued": false,
-          "description": "The entitlement’s unique identifier.",
-          "schema": "urn:scim:schemas:custom:1.0:Entitlement",
-          "readOnly": true,
-          "required": true,
-          "caseExact": false
-        },
-        {
-          "name": "displayName",
-          "type": "string",
-          "multiValued": false,
-          "description": "The entitlement’s name.",
-          "schema": "urn:scim:schemas:custom:1.0:Entitlement",
-          "readOnly": true,
-          "required": false,
-          "caseExact": false
-        },
-        {
-          "name": "type",
-          "type": "string",
-          "multiValued": false,
-          "description": "A tag used to categorize the entitlement.",
-          "schema": "urn:scim:schemas:custom:1.0:Entitlement",
-          "readOnly": true,
-          "required": false,
-          "caseExact": false
-        },
-        {
-          "name": "typeInfo",
-          "type": "complex",
-          "multiValued": false,
-          "description": "Specifies additional information about the entitlement’s type. The `subAttributes` may vary depending on the entitlement type.",
-          "schema": "urn:scim:schemas:custom:1.0:Entitlement",
-          "readOnly": true,
-          "required": false,
-          "caseExact": false,
-          "subAttributes": [
-          ]
-        }
-      ],
-      "id": "urn:scim:schemas:custom:1.0:Entitlement",
-      "meta": { "location": "/Schemas/urn:scim:schemas:custom:1.0:Entitlement" }
-    }
-  ]
-},
-
-"TestmodeUsers": {
-  "Resources": [
-    {
-      "id": "id-of-barbara.jane.jensen",
-      "userName": "barbara.jane.jensen",
-      "name": {
-        "formatted": "Ms. Barbara J Jensen, III",
-        "familyName": "Jensen",
-        "givenName": "Barbara",
-        "middleName": "Jane",
-        "honorificPrefix": "Ms.",
-        "honorificSuffix": "III"
-      },
-      "displayName": "Barbara Jane Jensen",
-      "nickName": "Babs",
-      "profileUrl": "https://login.example.com/barbara.jane.jensen",
-      "emails": [
-        {
-          "value": "barbara.jane.jensen@example.com",
-          "type": "work",
-          "primary": true
-        },
-        {
-          "value": "babs@jensen.org",
-          "type": "home"
-        }
-      ],
-      "addresses": [
-        {
-          "streetAddress": "100 Universal City Plaza",
-          "locality": "Hollywood",
-          "region": "CA",
-          "postalCode": "91608",
-          "country": "USA",
-          "formatted": "100 Universal City Plaza\nHollywood, CA 91608 USA",
-          "type": "work",
-          "primary": true
-        },
-        {
-          "streetAddress": "456 Hollywood Blvd",
-          "locality": "Hollywood",
-          "region": "CA",
-          "postalCode": "91608",
-          "country": "USA",
-          "formatted": "456 Hollywood Blvd\nHollywood, CA 91608 USA",
-          "type": "home"
-        }
-      ],
-      "phoneNumbers": [
-        {
-          "value": "555-555-5555",
-          "type": "work"
-        },
-        {
-          "value": "555-555-4444",
-          "type": "mobile"
-        }
-      ],
-      "roles": [
-        {
-        "display": "User Administrator",
-        "type": "iga",
-        "value": "USER_ADMINISTRATOR"
-        }
-      ],
-      "ims": [
-        {
-          "value": "someaimhandle",
-          "type": "aim"
-        }
-      ],
-      "photos": [
-        {
-          "value":
-            "https://photos.example.com/profilephoto/72930000000Ccne/F",
-          "type": "photo"
-        },
-        {
-          "value":
-            "https://photos.example.com/profilephoto/72930000000Ccne/T",
-          "type": "thumbnail"
-        }
-      ],
-      "entitlements": [
-        {
-        "display": "Microsoft Entra ID Governance",
-        "value": "ENTRA_ID_GOVERNANCE",
-        "type": "license"
-        }
-      ],
-      "userType": "Employee",
-      "title": "Tour Guide",
-      "preferredLanguage": "en-US",
-      "locale": "en-US",
-      "timezone": "America/Los_Angeles",
-      "active": true,
-      "password": "t1meMa$heen",
-      "x509Certificates": [
-        {
-        "value": "MIIDQzCCAqy..."
-        }
-      ],
-      "urn:scim:schemas:extension:enterprise:1.0": {
-        "employeeNumber": "701984",
-        "division": "Theme Park",
-        "department": "Tour Operations",
-        "manager": {
-          "managerId": "john.smith",
-          "displayName": "John Smith"
-        }
-      },
-      "meta": {
-        "created": "2016-01-11T08:42:21.596Z",
-        "lastModified": "2016-01-11T08:42:21.596Z",
-        "location": "https://example.com/v1/Users/id-of-barbara.jane.jensen",
-        "version": "\"20160111084221.596Z\""
-      }
+    "etag": {
+      "supported": true
     },
-    {
-      "id": "id-of-john.smith",
-      "userName": "john.smith",
-      "name": {
-        "formatted": "Mr. John Smith",
-        "familyName": "Smith",
-        "givenName": "John",
-        "middleName": "",
-        "honorificPrefix": "Mr.",
-        "honorificSuffix": "III"
-      },
-      "displayName": "John Smith",
-      "nickName": "JohnS",
-      "profileUrl": "https://login.example.com/johns",
-      "emails": [
-        {
-          "value": "john.smith@example.com",
-          "type": "work",
-          "primary": true
-        },
-        {
-          "value": "john@smith.org",
-          "type": "home"
-        }
-      ],
-      "addresses": [
-        {
-          "streetAddress": "100 Universal City Plaza",
-          "locality": "Hollywood",
-          "region": "CA",
-          "postalCode": "91608",
-          "country": "USA",
-          "formatted": "100 Universal City Plaza\nHollywood, CA 91608 USA",
-          "type": "work",
-          "primary": true
-        },
-        {
-          "streetAddress": "987 Highstreet",
-          "locality": "New York",
-          "region": "CA",
-          "postalCode": "12345",
-          "country": "USA",
-          "formatted": "987 Highstreet\nNew York, CA 12345 USA",
-          "type": "home"
-        }
-      ],
-      "phoneNumbers": [
-        {
-          "value": "555-555-1256",
-          "type": "work"
-        },
-        {
-          "value": "555-555-6521",
-          "type": "mobile"
-        }
-      ],
-      "roles": [
-        {
-        "display": "Customer Support",
-        "type": "iga",
-        "value": "CUSTOMER_SUPPORT"
-        }
-      ],
-      "ims": [
-        {
-          "value": "anything",
-          "type": "aim"
-        }
-      ],
-      "photos": [
-        {
-          "value":
-            "https://photos.example.com/profilephoto/12340000000Ccne/F",
-          "type": "photo"
-        },
-        {
-          "value":
-            "https://photos.example.com/profilephoto/12340000000Ccne/T",
-          "type": "thumbnail"
-        }
-      ],
-      "entitlements": [
-        {
-        "display": "Office 365 E1",
-        "value": "STANDARDPACK",
-        "type": "license"
-        }
-      ],
-      "userType": "Employee",
-      "title": "Consultant",
-      "preferredLanguage": "en-US",
-      "locale": "en-US",
-      "timezone": "America/Los_Angeles",
-      "active": true,
-      "password": "MySecret",
-      "x509Certificates": [
-        {
-        "value": "MIIDQzCCAqy..."
-        }
-      ],
-      "urn:scim:schemas:extension:enterprise:1.0": {
-        "employeeNumber": "991999",
-        "organization": "Universal Studios",
-        "division": "Theme Park",
-        "department": "Tour Operations",
-        "manager": {
-          "managerId": "id-of-barbara.jane.jensen",
-          "displayName": "Barbara Jane Jensen"
-        }
-      },
-      "meta": {
-        "created": "2016-01-11T08:42:21.597Z",
-        "lastModified": "2016-01-11T08:42:21.597Z",
-        "location": "https://example.com/v1/Users/id-of-john.smith",
-        "version": "\"20160111084221.597Z\""
-      }
-    }
-  ]
-},
-
-"TestmodeGroups": {
-  "Resources": [{
-    "displayName": "Admins",
-    "id": "id-of-admins",
-    "members": [
+    "authenticationSchemes": [
       {
-        "value": "id-of-barbara.jane.jensen",
-        "display": "Barbara Jane Jensen"
+        "type": "httpbasic",
+        "name": "HTTP Basic",
+        "description": "Authentication scheme using the `HTTP Basic` standard",
+        "specURI": "http://www.rfc-editor.org/info/rfc2617",
+        "documentationUri": "https://elshaug.xyz",
+        "primary": true
+      },
+      {
+        "type": "oauthbearertoken",
+        "name": "OAuth Bearer Token",
+        "description": "Authentication scheme using the `OAuth Bearer Token` standard",
+        "specUri": "http://www.rfc-editor.org/info/rfc6750",
+        "documentationUri": "https://elshaug.xyz"
+      },
+      {
+        "type": "oauth2",
+        "name": "OAuth v2.0",
+        "description": "Authentication scheme using the `OAuth` standard",
+        "specUri": "http://tools.ietf.org/html/rfc6749",
+        "documentationUri": "https://elshaug.xyz"
       }
     ],
-    "meta": {
-      "created": "2010-01-23T04:56:22Z",
-      "lastModified": "2011-05-13T04:42:34Z",
-      "location": "https://example.com/v1/Groups/id-of-admins",
-      "version": "W\/\"3694e05e9dff592\""
+    "xmlDataFormat": {
+      "supported": false
     }
   },
-  {
-    "displayName": "Employees",
-    "id": "id-of-employees",
-    "members": [
+  "ResourceType": {},
+  "Schemas": {
+    "Resources": [
       {
-        "value": "id-of-john.smith",
-        "display": "John Smith"
+        "name": "User",
+        "description": "SCIM core resource for representing users",
+        "schema": "urn:scim:schemas:core:1.0",
+        "endpoint": "Users",
+        "attributes": [
+          {
+            "name": "id",
+            "type": "string",
+            "multiValued": false,
+            "description": "Unique identifier for the SCIM Resource as defined by the Service Provider",
+            "schema": "urn:scim:schemas:core:1.0",
+            "readOnly": true,
+            "required": true,
+            "caseExact": false
+          },
+          {
+            "name": "meta",
+            "type": "complex",
+            "multiValued": false,
+            "description": "A `complex` type containing metadata about the resource.",
+            "schema": "urn:scim:schemas:core:1.0",
+            "readOnly": false,
+            "required": false,
+            "caseExact": false,
+            "subAttributes": [
+              {
+                "name": "created",
+                "type": "datetime",
+                "multiValued": false,
+                "description": "The date and time when the resource was added to the service provider.",
+                "readOnly": false,
+                "required": false,
+                "caseExact": false
+              },
+              {
+                "name": "lastModified",
+                "type": "datetime",
+                "multiValued": false,
+                "description": "The most recent date and time when the resource’s details were updated at the service provider.",
+                "readOnly": false,
+                "required": false,
+                "caseExact": false
+              },
+              {
+                "name": "location",
+                "type": "string",
+                "multiValued": false,
+                "description": "The URI of the Resource being returned",
+                "readOnly": false,
+                "required": false,
+                "caseExact": false
+              },
+              {
+                "name": "version",
+                "type": "string",
+                "multiValued": false,
+                "description": "The version of the Resource being returned",
+                "readOnly": false,
+                "required": false,
+                "caseExact": false
+              },
+              {
+                "name": "attributes",
+                "type": "string",
+                "multiValued": true,
+                "multiValuedAttributeChildName": "attribute",
+                "description": "The names of the attributes to remove from the resource during a `PATCH` operation.",
+                "readOnly": false,
+                "required": false,
+                "caseExact": false
+              }
+            ]
+          },
+          {
+            "name": "userName",
+            "type": "string",
+            "multiValued": false,
+            "description": "The user’s sign-in identifier. Required and unique across all users. This is NOT the user’s name. On create: if the request supplies a `userName`, use it as-is. Otherwise generate one from the full name (given name(s) and family name ): split into space-delimited tokens, join them with `.`, lowercase, and transliterate to plain ASCII (remove accents and expand ligatures: æ -> ae, ø -> o, å -> a, ä -> a, ö -> o, ü -> u, é -> e, è -> e, ñ -> n, ß -> ss). Then remove all characters except `a-z`, `0-9`, `.`, `-` and `_`, collapse repeated periods and trim leading/trailing periods. Example: `Åse Kari Kjærøy` -> `ase.kari.kjaeroy`. On HTTP 409 Conflict: if creation fails with `HTTP 409 Conflict` because `userName` is already taken (SCIM `scimType: uniqueness`), append a number, starting at 2, then retry. Example: `ase.kari.kjaeroy` -> `ase.kari.kjaeroy2`. Try numbers 2-5, then report failure. On update: do not change `userName` unless explicitly requested.",
+            "schema": "urn:scim:schemas:core:1.0",
+            "readOnly": false,
+            "required": true,
+            "caseExact": false
+          },
+          {
+            "name": "name",
+            "type": "complex",
+            "multiValued": false,
+            "description": "The user’s real name and its components, including given, family, and middle names, a formatted name, titles, and suffixes.",
+            "schema": "urn:scim:schemas:core:1.0",
+            "readOnly": false,
+            "required": false,
+            "caseExact": false,
+            "subAttributes": [
+              {
+                "name": "formatted",
+                "type": "string",
+                "multiValued": false,
+                "description": "The full name, including middle names, titles and suffixes, formatted for display.",
+                "readOnly": false,
+                "required": true,
+                "caseExact": false
+              },
+              {
+                "name": "familyName",
+                "type": "string",
+                "multiValued": false,
+                "description": "The family (last) name: the final token of the full name, unless family name is stated explicitly.",
+                "readOnly": false,
+                "required": true,
+                "caseExact": false
+              },
+              {
+                "name": "givenName",
+                "type": "string",
+                "multiValued": false,
+                "description": "The given (first, including middle) name(s): all tokens of the full name except the last, unless the given name is stated explicitly.",
+                "readOnly": false,
+                "required": false,
+                "caseExact": false
+              },
+              {
+                "name": "middleName",
+                "type": "string",
+                "multiValued": false,
+                "description": "The middle name(s).",
+                "readOnly": false,
+                "required": false,
+                "caseExact": false
+              },
+              {
+                "name": "honorificPrefix",
+                "type": "string",
+                "multiValued": false,
+                "description": "The honorific prefix (title), such as `Mr.` or `Dr.`",
+                "readOnly": false,
+                "required": false,
+                "caseExact": false
+              },
+              {
+                "name": "honorificSuffix",
+                "type": "string",
+                "multiValued": false,
+                "description": "The honorific suffix, such as `Jr.`",
+                "readOnly": false,
+                "required": false,
+                "caseExact": false
+              }
+            ]
+          },
+          {
+            "name": "displayName",
+            "type": "string",
+            "multiValued": false,
+            "description": "The user’s full name (`givenName` + `familyName`). On create: if not supplied, use `givenName` + space + `familyName`.",
+            "schema": "urn:scim:schemas:core:1.0",
+            "readOnly": false,
+            "required": false,
+            "caseExact": false
+          },
+          {
+            "name": "nickName",
+            "type": "string",
+            "multiValued": false,
+            "description": "The user’s casual name, if different from the given name.",
+            "schema": "urn:scim:schemas:core:1.0",
+            "readOnly": false,
+            "required": false,
+            "caseExact": false
+          },
+          {
+            "name": "profileUrl",
+            "type": "string",
+            "multiValued": false,
+            "description": "The URL of the user’s online profile page.",
+            "schema": "urn:scim:schemas:core:1.0",
+            "readOnly": false,
+            "required": false,
+            "caseExact": false
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "multiValued": false,
+            "description": "The user’s job title.",
+            "schema": "urn:scim:schemas:core:1.0",
+            "readOnly": false,
+            "required": false,
+            "caseExact": false
+          },
+          {
+            "name": "userType",
+            "type": "string",
+            "multiValued": false,
+            "description": "The user’s organization relationship, such as `Employee` or `Contractor`.",
+            "schema": "urn:scim:schemas:core:1.0",
+            "readOnly": false,
+            "required": false,
+            "caseExact": false
+          },
+          {
+            "name": "preferredLanguage",
+            "type": "string",
+            "multiValued": false,
+            "description": "The user’s preferred written or spoken language (language tag).",
+            "schema": "urn:scim:schemas:core:1.0",
+            "readOnly": false,
+            "required": false,
+            "caseExact": false
+          },
+          {
+            "name": "locale",
+            "type": "string",
+            "multiValued": false,
+            "description": "The user’s default location for localizing currency, dates and numbers (language tag).",
+            "schema": "urn:scim:schemas:core:1.0",
+            "readOnly": false,
+            "required": false,
+            "caseExact": false
+          },
+          {
+            "name": "timezone",
+            "type": "string",
+            "multiValued": false,
+            "description": "The user’s time zone in IANA (Olson) format.",
+            "schema": "urn:scim:schemas:core:1.0",
+            "readOnly": false,
+            "required": false,
+            "caseExact": false
+          },
+          {
+            "name": "x509Certificates",
+            "type": "complex",
+            "multiValued": true,
+            "multiValuedAttributeChildName": "cert",
+            "description": "Certificates issued to the user.",
+            "schema": "urn:scim:schemas:core:1.0",
+            "readOnly": false,
+            "required": false,
+            "caseExact": false,
+            "subAttributes": [
+              {
+                "name": "value",
+                "type": "string",
+                "multiValued": false,
+                "description": "The X.509 certificate, base64 encoded (DER), as provided.",
+                "readOnly": false,
+                "required": true,
+                "caseExact": false
+              },
+              {
+                "name": "type",
+                "type": "string",
+                "multiValued": false,
+                "description": "A label for the certificate’s function. Optional.",
+                "readOnly": false,
+                "required": false,
+                "caseExact": false
+              }
+            ]
+          },
+          {
+            "name": "active",
+            "type": "boolean",
+            "multiValued": false,
+            "description": "The user’s administrative status: `true` means enabled and `false` means disabled. On create: `true` unless otherwise stated. On modify: `false` to disable, `true` to enable.",
+            "schema": "urn:scim:schemas:core:1.0",
+            "readOnly": false,
+            "required": false,
+            "caseExact": false
+          },
+          {
+            "name": "password",
+            "type": "string",
+            "multiValued": false,
+            "description": "The user’s clear-text password, used to set an initial password or reset it. Never returned. Set only when a password is provided.",
+            "schema": "urn:scim:schemas:core:1.0",
+            "readOnly": false,
+            "required": false,
+            "caseExact": false
+          },
+          {
+            "name": "emails",
+            "type": "complex",
+            "multiValued": true,
+            "multiValuedAttributeChildName": "email",
+            "description": "The user’s email addresses, with types `work`, `home`, or `other`.",
+            "schema": "urn:scim:schemas:core:1.0",
+            "readOnly": false,
+            "required": false,
+            "caseExact": false,
+            "subAttributes": [
+              {
+                "name": "value",
+                "type": "string",
+                "multiValued": false,
+                "description": "The user’s email address, canonicalized to lowercase.",
+                "readOnly": false,
+                "required": true,
+                "caseExact": false
+              },
+              {
+                "name": "type",
+                "type": "string",
+                "multiValued": false,
+                "description": "A label for the address’s function: `work`, `home`, or `other`.",
+                "readOnly": false,
+                "required": false,
+                "caseExact": false,
+                "canonicalValues": [
+                  "work",
+                  "home",
+                  "other"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "phoneNumbers",
+            "type": "complex",
+            "multiValued": true,
+            "multiValuedAttributeChildName": "phoneNumber",
+            "description": "The user’s phone numbers, with types `mobile`, `work`, `home`, `fax`, `pager`, or `other`.",
+            "schema": "urn:scim:schemas:core:1.0",
+            "readOnly": false,
+            "required": false,
+            "caseExact": false,
+            "subAttributes": [
+              {
+                "name": "value",
+                "type": "string",
+                "multiValued": false,
+                "description": "The user’s phone number, as provided.",
+                "readOnly": false,
+                "required": true,
+                "caseExact": false
+              },
+              {
+                "name": "type",
+                "type": "string",
+                "multiValued": false,
+                "description": "A label for the number’s function: `mobile`, `work`, `home`, `fax`, `pager`, or `other`.",
+                "readOnly": false,
+                "required": false,
+                "caseExact": false,
+                "canonicalValues": [
+                  "mobile",
+                  "work",
+                  "home",
+                  "fax",
+                  "pager",
+                  "other"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "ims",
+            "type": "complex",
+            "multiValued": true,
+            "multiValuedAttributeChildName": "im",
+            "description": "The user’s instant messaging addresses.",
+            "schema": "urn:scim:schemas:core:1.0",
+            "readOnly": false,
+            "required": false,
+            "caseExact": false,
+            "subAttributes": [
+              {
+                "name": "value",
+                "type": "string",
+                "multiValued": false,
+                "description": "The user’s instant messaging address, as provided.",
+                "readOnly": false,
+                "required": true,
+                "caseExact": false
+              },
+              {
+                "name": "type",
+                "type": "string",
+                "multiValued": false,
+                "description": "The messaging service: `aim`, `gtalk`, `icq`, `xmpp`, `msn`, `skype`, `qq`, or `yahoo`.",
+                "readOnly": false,
+                "required": false,
+                "caseExact": false,
+                "canonicalValues": [
+                  "aim",
+                  "gtalk",
+                  "icq",
+                  "xmpp",
+                  "msn",
+                  "skype",
+                  "qq",
+                  "yahoo"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "photos",
+            "type": "complex",
+            "multiValued": true,
+            "multiValuedAttributeChildName": "photo",
+            "description": "URLs of the user’s photos.",
+            "schema": "urn:scim:schemas:core:1.0",
+            "readOnly": false,
+            "required": false,
+            "caseExact": false,
+            "subAttributes": [
+              {
+                "name": "value",
+                "type": "string",
+                "multiValued": false,
+                "description": "A URL of the user’s photo, as provided.",
+                "readOnly": false,
+                "required": true,
+                "caseExact": false
+              },
+              {
+                "name": "type",
+                "type": "string",
+                "multiValued": false,
+                "description": "The photo’s function: `photo` or `thumbnail`.",
+                "readOnly": false,
+                "required": false,
+                "caseExact": false,
+                "canonicalValues": [
+                  "photo",
+                  "thumbnail"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "addresses",
+            "type": "complex",
+            "multiValued": true,
+            "multiValuedAttributeChildName": "address",
+            "description": "The user’s physical mailing addresses, including known parts such as `formatted`, `streetAddress`, `locality`, `region`, `postalCode`, and `country`.",
+            "schema": "urn:scim:schemas:core:1.0",
+            "readOnly": false,
+            "required": false,
+            "caseExact": false,
+            "subAttributes": [
+              {
+                "name": "formatted",
+                "type": "string",
+                "multiValued": false,
+                "description": "The full mailing address, formatted for display or use with a mailing label. This attribute MAY contain newlines.",
+                "readOnly": false,
+                "required": false,
+                "caseExact": false
+              },
+              {
+                "name": "streetAddress",
+                "type": "string",
+                "multiValued": false,
+                "description": "The full street address, which may include house number, street name, PO BOX, and multi-line extended street address information. This attribute MAY contain newlines.",
+                "readOnly": false,
+                "required": false,
+                "caseExact": false
+              },
+              {
+                "name": "locality",
+                "type": "string",
+                "multiValued": false,
+                "description": "The city or locality.",
+                "readOnly": false,
+                "required": false,
+                "caseExact": false
+              },
+              {
+                "name": "region",
+                "type": "string",
+                "multiValued": false,
+                "description": "The state or region.",
+                "readOnly": false,
+                "required": false,
+                "caseExact": false
+              },
+              {
+                "name": "postalCode",
+                "type": "string",
+                "multiValued": false,
+                "description": "The zipcode or postal code.",
+                "readOnly": false,
+                "required": false,
+                "caseExact": false
+              },
+              {
+                "name": "country",
+                "type": "string",
+                "multiValued": false,
+                "description": "The country name.",
+                "readOnly": false,
+                "required": false,
+                "caseExact": false
+              },
+              {
+                "name": "type",
+                "type": "string",
+                "multiValued": false,
+                "description": "A label indicating the attribute’s function; e.g., `work`, `home` or `other`.",
+                "readOnly": false,
+                "required": false,
+                "caseExact": false,
+                "canonicalValues": [
+                  "work",
+                  "home",
+                  "other"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "groups",
+            "type": "complex",
+            "multiValued": true,
+            "multiValuedAttributeChildName": "group",
+            "description": "Groups the user belongs to, whether directly or indirectly (through nested or dynamic membership). New entries are always direct; send only `value`. Only entries with type `direct` can be removed. The `groups.value` is the group’s `id`.",
+            "schema": "urn:scim:schemas:core:1.0",
+            "readOnly": false,
+            "required": false,
+            "caseExact": false,
+            "subAttributes": [
+              {
+                "name": "value",
+                "type": "string",
+                "multiValued": false,
+                "description": "The `id` of the group resource, not its name.",
+                "readOnly": false,
+                "required": true,
+                "caseExact": false
+              },
+              {
+                "name": "type",
+                "type": "string",
+                "multiValued": false,
+                "description": "`direct` or `indirect` membership. Set by the server.",
+                "readOnly": true,
+                "required": false,
+                "caseExact": false,
+                "canonicalValues": [
+                  "direct",
+                  "indirect"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "entitlements",
+            "type": "complex",
+            "multiValued": true,
+            "multiValuedAttributeChildName": "entitlement",
+            "description": "The user’s assigned entitlements.",
+            "schema": "urn:scim:schemas:core:1.0",
+            "readOnly": false,
+            "required": false,
+            "caseExact": false,
+            "subAttributes": [
+              {
+                "name": "value",
+                "type": "string",
+                "multiValued": false,
+                "description": "The entitlement’s id, as listed by the service provider’s entitlement catalog.",
+                "readOnly": false,
+                "required": true,
+                "caseExact": false
+              },
+              {
+                "name": "type",
+                "type": "string",
+                "multiValued": false,
+                "description": "The entitlement’s type, as listed by the service provider’s entitlement catalog.",
+                "readOnly": false,
+                "required": false,
+                "caseExact": false
+              }
+            ]
+          },
+          {
+            "name": "roles",
+            "type": "complex",
+            "multiValued": true,
+            "multiValuedAttributeChildName": "role",
+            "description": "Roles assigned to the user.",
+            "schema": "urn:scim:schemas:core:1.0",
+            "readOnly": false,
+            "required": false,
+            "caseExact": false,
+            "subAttributes": [
+              {
+                "name": "value",
+                "type": "string",
+                "multiValued": false,
+                "description": "The role’s id, as listed by the service provider’s role catalog.",
+                "readOnly": false,
+                "required": true,
+                "caseExact": false
+              },
+              {
+                "name": "type",
+                "type": "string",
+                "multiValued": false,
+                "description": "The role’s type, as listed by the service provider’s role catalog.",
+                "readOnly": false,
+                "required": false,
+                "caseExact": false
+              }
+            ]
+          },
+          {
+            "name": "employeeNumber",
+            "type": "string",
+            "multiValued": false,
+            "description": "The user’s identifier assigned by the organization.",
+            "schema": "urn:scim:schemas:extension:enterprise:1.0",
+            "readOnly": false,
+            "required": false,
+            "caseExact": false
+          },
+          {
+            "name": "organization",
+            "type": "string",
+            "multiValued": false,
+            "description": "The user’s organization name.",
+            "schema": "urn:scim:schemas:extension:enterprise:1.0",
+            "readOnly": false,
+            "required": false,
+            "caseExact": false
+          },
+          {
+            "name": "division",
+            "type": "string",
+            "multiValued": false,
+            "description": "The user’s division name.",
+            "schema": "urn:scim:schemas:extension:enterprise:1.0",
+            "readOnly": false,
+            "required": false,
+            "caseExact": false
+          },
+          {
+            "name": "department",
+            "type": "string",
+            "multiValued": false,
+            "description": "The user’s department name.",
+            "schema": "urn:scim:schemas:extension:enterprise:1.0",
+            "readOnly": false,
+            "required": false,
+            "caseExact": false
+          },
+          {
+            "name": "manager",
+            "type": "complex",
+            "multiValued": false,
+            "description": "The user’s manager, referencing the `id` of the manager’s `User` resource.",
+            "schema": "urn:scim:schemas:extension:enterprise:1.0",
+            "readOnly": false,
+            "required": false,
+            "caseExact": false,
+            "subAttributes": [
+              {
+                "name": "managerId",
+                "type": "string",
+                "multiValued": false,
+                "description": "The manager’s `id` attribute. Never a `userName` or `displayName`. Set to \"\" to clear the manager.",
+                "readOnly": false,
+                "required": true,
+                "caseExact": false
+              },
+              {
+                "name": "displayName",
+                "type": "string",
+                "multiValued": false,
+                "description": "The manager’s name. `readOnly`.",
+                "readOnly": true,
+                "required": false,
+                "caseExact": false
+              }
+            ]
+          }
+        ],
+        "id": "urn:scim:schemas:core:1.0:User",
+        "meta": {
+          "location": "/Schemas/urn:scim:schemas:core:1.0:User"
+        }
+      },
+      {
+        "name": "Group",
+        "description": "SCIM core resource for representing groups",
+        "schema": "urn:scim:schemas:core:1.0",
+        "endpoint": "Groups",
+        "attributes": [
+          {
+            "name": "id",
+            "type": "string",
+            "multiValued": false,
+            "description": "Unique identifier for the SCIM Resource as defined by the Service Provider",
+            "schema": "urn:scim:schemas:core:1.0",
+            "readOnly": true,
+            "required": true,
+            "caseExact": false
+          },
+          {
+            "name": "meta",
+            "type": "complex",
+            "multiValued": false,
+            "description": "A `complex` type containing metadata about the resource.",
+            "schema": "urn:scim:schemas:core:1.0",
+            "readOnly": false,
+            "required": false,
+            "caseExact": false,
+            "subAttributes": [
+              {
+                "name": "created",
+                "type": "datetime",
+                "multiValued": false,
+                "description": "The date and time when the resource was added to the service provider.",
+                "readOnly": false,
+                "required": false,
+                "caseExact": false
+              },
+              {
+                "name": "lastModified",
+                "type": "datetime",
+                "multiValued": false,
+                "description": "The most recent date and time when the resource’s details were updated at the service provider.",
+                "readOnly": false,
+                "required": false,
+                "caseExact": false
+              },
+              {
+                "name": "location",
+                "type": "string",
+                "multiValued": false,
+                "description": "The URI of the Resource being returned",
+                "readOnly": false,
+                "required": false,
+                "caseExact": false
+              },
+              {
+                "name": "version",
+                "type": "string",
+                "multiValued": false,
+                "description": "The version of the Resource being returned",
+                "readOnly": false,
+                "required": false,
+                "caseExact": false
+              },
+              {
+                "name": "attributes",
+                "type": "string",
+                "multiValued": true,
+                "multiValuedAttributeChildName": "attribute",
+                "description": "The names of the attributes to remove from the resource during a `PATCH` operation.",
+                "readOnly": false,
+                "required": false,
+                "caseExact": false
+              }
+            ]
+          },
+          {
+            "name": "displayName",
+            "type": "string",
+            "multiValued": false,
+            "description": "The name of the group. Required and unique across all groups.",
+            "schema": "urn:scim:schemas:core:1.0",
+            "readOnly": false,
+            "required": true,
+            "caseExact": false
+          },
+          {
+            "name": "members",
+            "type": "complex",
+            "multiValued": true,
+            "multiValuedAttributeChildName": "member",
+            "description": "Members of the group.",
+            "schema": "urn:scim:schemas:core:1.0",
+            "readOnly": false,
+            "required": false,
+            "caseExact": false,
+            "subAttributes": [
+              {
+                "name": "value",
+                "type": "string",
+                "multiValued": false,
+                "description": "The `id` of the member resource (`User` or `Group`), not a `userName` or `displayName`.",
+                "readOnly": false,
+                "required": true,
+                "caseExact": false
+              },
+              {
+                "name": "type",
+                "type": "string",
+                "multiValued": false,
+                "description": "The member resource type: `User` or `Group`. The server derives it from value",
+                "readOnly": false,
+                "required": false,
+                "caseExact": false,
+                "canonicalValues": [
+                  "User",
+                  "Group"
+                ]
+              }
+            ]
+          }
+        ],
+        "id": "urn:scim:schemas:core:1.0:Group",
+        "meta": {
+          "location": "/Schemas/urn:scim:schemas:core:1.0:Group"
+        }
+      },
+      {
+        "name": "Role",
+        "description": "Roles supported by the endpoint. These are used as a lookup catalog for managing the user’s `roles` attribute.",
+        "schema": "urn:scim:schemas:custom:1.0:Role",
+        "endpoint": "Roles",
+        "attributes": [
+          {
+            "name": "id",
+            "type": "string",
+            "multiValued": false,
+            "description": "The role’s unique identifier.",
+            "schema": "urn:scim:schemas:custom:1.0:Role",
+            "readOnly": true,
+            "required": true,
+            "caseExact": false
+          },
+          {
+            "name": "displayName",
+            "type": "string",
+            "multiValued": false,
+            "description": "The role’s name.",
+            "schema": "urn:scim:schemas:custom:1.0:Role",
+            "readOnly": true,
+            "required": false,
+            "caseExact": false
+          },
+          {
+            "name": "type",
+            "type": "string",
+            "multiValued": false,
+            "description": "A tag used to categorize the role.",
+            "schema": "urn:scim:schemas:custom:1.0:Role",
+            "readOnly": true,
+            "required": false,
+            "caseExact": false
+          }
+        ],
+        "id": "urn:scim:schemas:custom:1.0:Role",
+        "meta": {
+          "location": "/Schemas/urn:scim:schemas:custom:1.0:Role"
+        }
+      },
+      {
+        "name": "Entitlement",
+        "description": "Entitlements supported by the endpoint. These are used as a lookup catalog for managing the user’s `entitlements` attribute.",
+        "schema": "urn:scim:schemas:custom:1.0:Entitlement",
+        "endpoint": "Entitlements",
+        "attributes": [
+          {
+            "name": "id",
+            "type": "string",
+            "multiValued": false,
+            "description": "The entitlement’s unique identifier.",
+            "schema": "urn:scim:schemas:custom:1.0:Entitlement",
+            "readOnly": true,
+            "required": true,
+            "caseExact": false
+          },
+          {
+            "name": "displayName",
+            "type": "string",
+            "multiValued": false,
+            "description": "The entitlement’s name.",
+            "schema": "urn:scim:schemas:custom:1.0:Entitlement",
+            "readOnly": true,
+            "required": false,
+            "caseExact": false
+          },
+          {
+            "name": "type",
+            "type": "string",
+            "multiValued": false,
+            "description": "A tag used to categorize the entitlement.",
+            "schema": "urn:scim:schemas:custom:1.0:Entitlement",
+            "readOnly": true,
+            "required": false,
+            "caseExact": false
+          },
+          {
+            "name": "typeInfo",
+            "type": "complex",
+            "multiValued": false,
+            "description": "Specifies additional information about the entitlement’s type. The `subAttributes` may vary depending on the entitlement type.",
+            "schema": "urn:scim:schemas:custom:1.0:Entitlement",
+            "readOnly": true,
+            "required": false,
+            "caseExact": false
+          }
+        ],
+        "id": "urn:scim:schemas:custom:1.0:Entitlement",
+        "meta": {
+          "location": "/Schemas/urn:scim:schemas:custom:1.0:Entitlement"
+        }
       }
-    ],
-    "meta": {
-      "created": "2010-01-23T04:56:22Z",
-      "lastModified": "2011-05-13T04:42:34Z",
-      "location": "https://example.com/v1/Groups/id-of-employees",
-      "version": "W\/\"3694e05e9dff592\""
-    }
+    ]
+  },
+  "TestmodeUsers": {
+    "Resources": [
+      {
+        "id": "id-of-barbara.jane.jensen",
+        "userName": "barbara.jane.jensen",
+        "name": {
+          "formatted": "Ms. Barbara J Jensen, III",
+          "familyName": "Jensen",
+          "givenName": "Barbara",
+          "middleName": "Jane",
+          "honorificPrefix": "Ms.",
+          "honorificSuffix": "III"
+        },
+        "displayName": "Barbara Jane Jensen",
+        "nickName": "Babs",
+        "profileUrl": "https://login.example.com/barbara.jane.jensen",
+        "emails": [
+          {
+            "value": "barbara.jane.jensen@example.com",
+            "type": "work",
+            "primary": true
+          },
+          {
+            "value": "babs@jensen.org",
+            "type": "home"
+          }
+        ],
+        "addresses": [
+          {
+            "streetAddress": "100 Universal City Plaza",
+            "locality": "Hollywood",
+            "region": "CA",
+            "postalCode": "91608",
+            "country": "USA",
+            "formatted": "100 Universal City Plaza\nHollywood, CA 91608 USA",
+            "type": "work",
+            "primary": true
+          },
+          {
+            "streetAddress": "456 Hollywood Blvd",
+            "locality": "Hollywood",
+            "region": "CA",
+            "postalCode": "91608",
+            "country": "USA",
+            "formatted": "456 Hollywood Blvd\nHollywood, CA 91608 USA",
+            "type": "home"
+          }
+        ],
+        "phoneNumbers": [
+          {
+            "value": "555-555-5555",
+            "type": "work"
+          },
+          {
+            "value": "555-555-4444",
+            "type": "mobile"
+          }
+        ],
+        "roles": [
+          {
+            "display": "User Administrator",
+            "type": "iga",
+            "value": "USER_ADMINISTRATOR"
+          }
+        ],
+        "ims": [
+          {
+            "value": "someaimhandle",
+            "type": "aim"
+          }
+        ],
+        "photos": [
+          {
+            "value": "https://photos.example.com/profilephoto/72930000000Ccne/F",
+            "type": "photo"
+          },
+          {
+            "value": "https://photos.example.com/profilephoto/72930000000Ccne/T",
+            "type": "thumbnail"
+          }
+        ],
+        "entitlements": [
+          {
+            "display": "Microsoft Entra ID Governance",
+            "value": "ENTRA_ID_GOVERNANCE",
+            "type": "license"
+          }
+        ],
+        "userType": "Employee",
+        "title": "Tour Guide",
+        "preferredLanguage": "en-US",
+        "locale": "en-US",
+        "timezone": "America/Los_Angeles",
+        "active": true,
+        "password": "t1meMa$heen",
+        "x509Certificates": [
+          {
+            "value": "MIIDQzCCAqy..."
+          }
+        ],
+        "urn:scim:schemas:extension:enterprise:1.0": {
+          "employeeNumber": "701984",
+          "division": "Theme Park",
+          "department": "Tour Operations",
+          "manager": {
+            "managerId": "john.smith",
+            "displayName": "John Smith"
+          }
+        },
+        "meta": {
+          "created": "2016-01-11T08:42:21.596Z",
+          "lastModified": "2016-01-11T08:42:21.596Z",
+          "location": "https://example.com/v1/Users/id-of-barbara.jane.jensen",
+          "version": "\"20160111084221.596Z\""
+        }
+      },
+      {
+        "id": "id-of-john.smith",
+        "userName": "john.smith",
+        "name": {
+          "formatted": "Mr. John Smith",
+          "familyName": "Smith",
+          "givenName": "John",
+          "middleName": "",
+          "honorificPrefix": "Mr.",
+          "honorificSuffix": "III"
+        },
+        "displayName": "John Smith",
+        "nickName": "JohnS",
+        "profileUrl": "https://login.example.com/johns",
+        "emails": [
+          {
+            "value": "john.smith@example.com",
+            "type": "work",
+            "primary": true
+          },
+          {
+            "value": "john@smith.org",
+            "type": "home"
+          }
+        ],
+        "addresses": [
+          {
+            "streetAddress": "100 Universal City Plaza",
+            "locality": "Hollywood",
+            "region": "CA",
+            "postalCode": "91608",
+            "country": "USA",
+            "formatted": "100 Universal City Plaza\nHollywood, CA 91608 USA",
+            "type": "work",
+            "primary": true
+          },
+          {
+            "streetAddress": "987 Highstreet",
+            "locality": "New York",
+            "region": "CA",
+            "postalCode": "12345",
+            "country": "USA",
+            "formatted": "987 Highstreet\nNew York, CA 12345 USA",
+            "type": "home"
+          }
+        ],
+        "phoneNumbers": [
+          {
+            "value": "555-555-1256",
+            "type": "work"
+          },
+          {
+            "value": "555-555-6521",
+            "type": "mobile"
+          }
+        ],
+        "roles": [
+          {
+            "display": "Customer Support",
+            "type": "iga",
+            "value": "CUSTOMER_SUPPORT"
+          }
+        ],
+        "ims": [
+          {
+            "value": "anything",
+            "type": "aim"
+          }
+        ],
+        "photos": [
+          {
+            "value": "https://photos.example.com/profilephoto/12340000000Ccne/F",
+            "type": "photo"
+          },
+          {
+            "value": "https://photos.example.com/profilephoto/12340000000Ccne/T",
+            "type": "thumbnail"
+          }
+        ],
+        "entitlements": [
+          {
+            "display": "Office 365 E1",
+            "value": "STANDARDPACK",
+            "type": "license"
+          }
+        ],
+        "userType": "Employee",
+        "title": "Consultant",
+        "preferredLanguage": "en-US",
+        "locale": "en-US",
+        "timezone": "America/Los_Angeles",
+        "active": true,
+        "password": "MySecret",
+        "x509Certificates": [
+          {
+            "value": "MIIDQzCCAqy..."
+          }
+        ],
+        "urn:scim:schemas:extension:enterprise:1.0": {
+          "employeeNumber": "991999",
+          "organization": "Universal Studios",
+          "division": "Theme Park",
+          "department": "Tour Operations",
+          "manager": {
+            "managerId": "id-of-barbara.jane.jensen",
+            "displayName": "Barbara Jane Jensen"
+          }
+        },
+        "meta": {
+          "created": "2016-01-11T08:42:21.597Z",
+          "lastModified": "2016-01-11T08:42:21.597Z",
+          "location": "https://example.com/v1/Users/id-of-john.smith",
+          "version": "\"20160111084221.597Z\""
+        }
+      }
+    ]
+  },
+  "TestmodeGroups": {
+    "Resources": [
+      {
+        "displayName": "Admins",
+        "id": "id-of-admins",
+        "members": [
+          {
+            "value": "id-of-barbara.jane.jensen",
+            "display": "Barbara Jane Jensen"
+          }
+        ],
+        "meta": {
+          "created": "2010-01-23T04:56:22Z",
+          "lastModified": "2011-05-13T04:42:34Z",
+          "location": "https://example.com/v1/Groups/id-of-admins",
+          "version": "W\/\"3694e05e9dff592\""
+        }
+      },
+      {
+        "displayName": "Employees",
+        "id": "id-of-employees",
+        "members": [
+          {
+            "value": "id-of-john.smith",
+            "display": "John Smith"
+          }
+        ],
+        "meta": {
+          "created": "2010-01-23T04:56:22Z",
+          "lastModified": "2011-05-13T04:42:34Z",
+          "location": "https://example.com/v1/Groups/id-of-employees",
+          "version": "W\/\"3694e05e9dff592\""
+        }
+      }
+    ]
   }
-  ]
-}
 }

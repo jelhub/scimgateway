@@ -1,125 +1,133 @@
 {
   "ServiceProviderConfigs": {
-  "schemas": ["urn:ietf:params:scim:schemas:core:2.0:ServiceProviderConfig"],
-  "patch": {
-    "supported": true
-  },
-  "pagination": {
-    "cursor": true,
-    "index": true,
-    "defaultPaginationMethod": "index",
-    "defaultPageSize": 200,
-    "cursorTimeout": 300
-  },
-  "bulk": {
-    "supported": true,
-    "maxPayloadSize": 1048576,
-    "maxOperations": 1000
-  },
-  "filter": {
-    "supported": true,
-    "maxResults": 200
-  },
-  "changePassword": {
-    "supported": true
-  },
-  "sort": {
-    "supported": false
-  },
-  "etag": {
-    "supported": true
-  },
-  "documentationUri": "https://elshaug.xyz",
-  "authenticationSchemes": [
-    {
-      "type": "httpbasic",
-      "name": "HTTP Basic",
-      "description": "Authentication scheme using the `HTTP Basic` standard",
-      "specURI": "http://www.rfc-editor.org/info/rfc2617",
-      "documentationUri": "https://elshaug.xyz",
-      "primary": true
+    "schemas": [
+      "urn:ietf:params:scim:schemas:core:2.0:ServiceProviderConfig"
+    ],
+    "patch": {
+      "supported": true
     },
-    {
-      "type": "oauthbearertoken",
-      "name": "OAuth Bearer Token",
-      "description": "Authentication scheme using the `OAuth Bearer Token` standard",
-      "specUri": "http://www.rfc-editor.org/info/rfc6750",
-      "documentationUri": "https://elshaug.xyz"
+    "pagination": {
+      "cursor": true,
+      "index": true,
+      "defaultPaginationMethod": "index",
+      "defaultPageSize": 200,
+      "cursorTimeout": 300
     },
-    {
-      "type": "oauth2",
-      "name": "OAuth v2.0",
-      "description": "Authentication scheme using the `OAuth` standard",
-      "specUri": "http://tools.ietf.org/html/rfc6749",
-      "documentationUri": "https://elshaug.xyz"
-    }
-  ],
-  "xmlDataFormat": { "supported": false }
-},
-
-"ResourceType": {
-  "Resources": [{
-    "schemas": ["urn:ietf:params:scim:schemas:core:2.0:ResourceType"],
-    "id": "User",
-    "name": "User",
-    "endpoint": "/Users",
-    "description": "User Account",
-    "schema": "urn:ietf:params:scim:schemas:core:2.0:User",
-    "schemaExtensions": [{
-      "schema":
-        "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User",
-      "required": false
-    }],
-    "meta": {
-      "resourceType": "ResourceType",
-      "location":
-        "/Schemas/urn:ietf:params:scim:schemas:core:2.0:User"
-    }
-  },
-  {
-    "schemas": ["urn:ietf:params:scim:schemas:core:2.0:ResourceType"],
-    "id": "Group",
-    "name": "Group",
-    "endpoint": "/Groups",
-    "description": "Group",
-    "schema": "urn:ietf:params:scim:schemas:core:2.0:Group",
-    "meta": {
-      "resourceType": "Schema",
-      "location":
-        "/Schemas/urn:ietf:params:scim:schemas:core:2.0:Group"
-    }
-  },
-  {
-    "schemas": ["urn:ietf:params:scim:schemas:core:2.0:ResourceType"],
-    "id": "Role",
-    "name": "Role",
-    "endpoint": "/Roles",
-    "description": "Roles supported by the endpoint. These are used as a lookup catalog for managing the user roles attribute.",
-    "schema": "urn:ietf:params:scim:schemas:custom:2.0:Role",
-    "meta": {
-      "resourceType": "Schema",
-      "location":
-        "/Schemas/urn:ietf:params:scim:schemas:custom:2.0:Role"
+    "bulk": {
+      "supported": true,
+      "maxPayloadSize": 1048576,
+      "maxOperations": 1000
+    },
+    "filter": {
+      "supported": true,
+      "maxResults": 200
+    },
+    "changePassword": {
+      "supported": true
+    },
+    "sort": {
+      "supported": false
+    },
+    "etag": {
+      "supported": true
+    },
+    "documentationUri": "https://elshaug.xyz",
+    "authenticationSchemes": [
+      {
+        "type": "httpbasic",
+        "name": "HTTP Basic",
+        "description": "Authentication scheme using the `HTTP Basic` standard",
+        "specURI": "http://www.rfc-editor.org/info/rfc2617",
+        "documentationUri": "https://elshaug.xyz",
+        "primary": true
+      },
+      {
+        "type": "oauthbearertoken",
+        "name": "OAuth Bearer Token",
+        "description": "Authentication scheme using the `OAuth Bearer Token` standard",
+        "specUri": "http://www.rfc-editor.org/info/rfc6750",
+        "documentationUri": "https://elshaug.xyz"
+      },
+      {
+        "type": "oauth2",
+        "name": "OAuth v2.0",
+        "description": "Authentication scheme using the `OAuth` standard",
+        "specUri": "http://tools.ietf.org/html/rfc6749",
+        "documentationUri": "https://elshaug.xyz"
+      }
+    ],
+    "xmlDataFormat": {
+      "supported": false
     }
   },
-  {
-    "schemas": ["urn:ietf:params:scim:schemas:core:2.0:ResourceType"],
-    "id": "Entitlement",
-    "name": "Entitlement",
-    "endpoint": "/Entitlements",
-    "description": "Entitlements supported by the endpoint. These are used as a lookup catalog for managing the user entitlements attribute.",
-    "schema": "urn:ietf:params:scim:schemas:custom:2.0:Entitlement",
-    "meta": {
-      "resourceType": "Schema",
-      "location":
-        "/Schemas/urn:ietf:params:scim:schemas:custom:2.0:Entitlement"
-    }
-  }]
-},
-
-"Schemas": {
-  "Resources":
-    [
+  "ResourceType": {
+    "Resources": [
+      {
+        "schemas": [
+          "urn:ietf:params:scim:schemas:core:2.0:ResourceType"
+        ],
+        "id": "User",
+        "name": "User",
+        "endpoint": "/Users",
+        "description": "User Account",
+        "schema": "urn:ietf:params:scim:schemas:core:2.0:User",
+        "schemaExtensions": [
+          {
+            "schema": "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User",
+            "required": false
+          }
+        ],
+        "meta": {
+          "resourceType": "ResourceType",
+          "location": "/Schemas/urn:ietf:params:scim:schemas:core:2.0:User"
+        }
+      },
+      {
+        "schemas": [
+          "urn:ietf:params:scim:schemas:core:2.0:ResourceType"
+        ],
+        "id": "Group",
+        "name": "Group",
+        "endpoint": "/Groups",
+        "description": "Group",
+        "schema": "urn:ietf:params:scim:schemas:core:2.0:Group",
+        "meta": {
+          "resourceType": "Schema",
+          "location": "/Schemas/urn:ietf:params:scim:schemas:core:2.0:Group"
+        }
+      },
+      {
+        "schemas": [
+          "urn:ietf:params:scim:schemas:core:2.0:ResourceType"
+        ],
+        "id": "Role",
+        "name": "Role",
+        "endpoint": "/Roles",
+        "description": "Roles supported by the endpoint. These are used as a lookup catalog for managing the user roles attribute.",
+        "schema": "urn:ietf:params:scim:schemas:custom:2.0:Role",
+        "meta": {
+          "resourceType": "Schema",
+          "location": "/Schemas/urn:ietf:params:scim:schemas:custom:2.0:Role"
+        }
+      },
+      {
+        "schemas": [
+          "urn:ietf:params:scim:schemas:core:2.0:ResourceType"
+        ],
+        "id": "Entitlement",
+        "name": "Entitlement",
+        "endpoint": "/Entitlements",
+        "description": "Entitlements supported by the endpoint. These are used as a lookup catalog for managing the user entitlements attribute.",
+        "schema": "urn:ietf:params:scim:schemas:custom:2.0:Entitlement",
+        "meta": {
+          "resourceType": "Schema",
+          "location": "/Schemas/urn:ietf:params:scim:schemas:custom:2.0:Entitlement"
+        }
+      }
+    ]
+  },
+  "Schemas": {
+    "Resources": [
       {
         "id": "urn:ietf:params:scim:schemas:core:2.0:User",
         "name": "User",
@@ -239,7 +247,9 @@
           {
             "name": "profileUrl",
             "type": "reference",
-            "referenceTypes": ["external"],
+            "referenceTypes": [
+              "external"
+            ],
             "multiValued": false,
             "description": "The URL of the user’s online profile page.",
             "required": false,
@@ -518,7 +528,9 @@
               {
                 "name": "value",
                 "type": "reference",
-                "referenceTypes": ["external"],
+                "referenceTypes": [
+                  "external"
+                ],
                 "multiValued": false,
                 "description": "A URL of the user’s photo, as provided.",
                 "required": false,
@@ -885,8 +897,7 @@
         ],
         "meta": {
           "resourceType": "Schema",
-          "location":
-            "/Schemas/urn:ietf:params:scim:schemas:core:2.0:User"
+          "location": "/Schemas/urn:ietf:params:scim:schemas:core:2.0:User"
         }
       },
       {
@@ -960,8 +971,7 @@
         ],
         "meta": {
           "resourceType": "Schema",
-          "location":
-            "/Schemas/urn:ietf:params:scim:schemas:core:2.0:Group"
+          "location": "/Schemas/urn:ietf:params:scim:schemas:core:2.0:Group"
         }
       },
       {
@@ -1074,8 +1084,7 @@
         ],
         "meta": {
           "resourceType": "Schema",
-          "location":
-            "/v2/Schemas/urn:ietf:params:scim:schemas:extension:enterprise:2.0:User"
+          "location": "/v2/Schemas/urn:ietf:params:scim:schemas:extension:enterprise:2.0:User"
         }
       },
       {
@@ -1160,7 +1169,6 @@
             "returned": "default",
             "uniqueness": "none"
           },
-
           {
             "name": "typeInfo",
             "type": "complex",
@@ -1171,8 +1179,7 @@
             "mutability": "readOnly",
             "returned": "default",
             "uniqueness": "none",
-            "subAttributes": [
-            ]
+            "subAttributes": []
           }
         ],
         "meta": {
@@ -1393,8 +1400,7 @@
         ],
         "meta": {
           "resourceType": "Schema",
-          "location":
-            "/Schemas/urn:ietf:params:scim:schemas:core:2.0:ServiceProviderConfig"
+          "location": "/Schemas/urn:ietf:params:scim:schemas:core:2.0:ServiceProviderConfig"
         }
       },
       {
@@ -1500,8 +1506,7 @@
         ],
         "meta": {
           "resourceType": "Schema",
-          "location":
-            "/Schemas/urn:ietf:params:scim:schemas:core:2.0:ResourceType"
+          "location": "/Schemas/urn:ietf:params:scim:schemas:core:2.0:ResourceType"
         }
       },
       {
@@ -1566,7 +1571,8 @@
                 "name": "type",
                 "type": "string",
                 "multiValued": false,
-                "description": "The attribute’s data type. Valid values include `string`, `complex`, `boolean`, `decimal`, `integer`, `dateTime`, and `reference`.", "required": true,
+                "description": "The attribute’s data type. Valid values include `string`, `complex`, `boolean`, `decimal`, `integer`, `dateTime`, and `reference`.",
+                "required": true,
                 "canonicalValues": [
                   "string",
                   "complex",
@@ -1848,295 +1854,286 @@
         ],
         "meta": {
           "resourceType": "Schema",
-          "location":
-            "/Schemas/urn:ietf:params:scim:schemas:core:2.0:Schema"
+          "location": "/Schemas/urn:ietf:params:scim:schemas:core:2.0:Schema"
         }
       }
     ]
-},
-
-"TestmodeUsers": {
-  "Resources": [
-    {
-      "id": "id-of-barbara.jane.jensen",
-      "userName": "barbara.jane.jensen",
-      "name": {
-        "formatted": "Ms. Barbara J Jensen, III",
-        "familyName": "Jensen",
-        "givenName": "Barbara",
-        "middleName": "Jane",
-        "honorificPrefix": "Ms.",
-        "honorificSuffix": "III"
-      },
-      "displayName": "Barbara Jane Jensen",
-      "nickName": "Babs",
-      "profileUrl": "https://login.example.com/barbara.jane.jensen",
-      "emails": [
-        {
-          "value": "barbara.jane.jensen@example.com",
-          "type": "work",
-          "primary": true
-        },
-        {
-          "value": "babs@jensen.org",
-          "type": "home"
-        }
-      ],
-      "addresses": [
-        {
-          "streetAddress": "100 Universal City Plaza",
-          "locality": "Hollywood",
-          "region": "CA",
-          "postalCode": "91608",
-          "country": "USA",
-          "formatted": "100 Universal City Plaza\nHollywood, CA 91608 USA",
-          "type": "work",
-          "primary": true
-        },
-        {
-          "streetAddress": "456 Hollywood Blvd",
-          "locality": "Hollywood",
-          "region": "CA",
-          "postalCode": "91608",
-          "country": "USA",
-          "formatted": "456 Hollywood Blvd\nHollywood, CA 91608 USA",
-          "type": "home"
-        }
-      ],
-      "phoneNumbers": [
-        {
-          "value": "555-555-5555",
-          "type": "work"
-        },
-        {
-          "value": "555-555-4444",
-          "type": "mobile"
-        }
-      ],
-      "roles": [
-        {
-        "display": "User Administrator",
-        "type": "iga",
-        "value": "USER_ADMINISTRATOR"
-        }
-      ],
-      "ims": [
-        {
-          "value": "someaimhandle",
-          "type": "aim"
-        }
-      ],
-      "photos": [
-        {
-          "value":
-            "https://photos.example.com/profilephoto/72930000000Ccne/F",
-          "type": "photo"
-        },
-        {
-          "value":
-            "https://photos.example.com/profilephoto/72930000000Ccne/T",
-          "type": "thumbnail"
-        }
-      ],
-      "entitlements": [
-        {
-        "display": "Microsoft Entra ID Governance",
-        "value": "ENTRA_ID_GOVERNANCE",
-        "type": "license"
-        }
-      ],
-      "userType": "Employee",
-      "title": "Tour Guide",
-      "preferredLanguage": "en-US",
-      "locale": "en-US",
-      "timezone": "America/Los_Angeles",
-      "active": true,
-      "password": "t1meMa$heen",
-      "x509Certificates": [
-        {
-        "value": "MIIDQzCCAqy..."
-        }
-      ],
-      "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User": {
-        "employeeNumber": "701984",
-        "costCenter": "4130",
-        "organization": "Universal Studios",
-        "division": "Theme Park",
-        "department": "Tour Operations",
-        "manager": {
-          "value": "id-of-john.smith",
-          "$ref": "../Users/id-of-john.smith",
-          "displayName": "John Smith"
-        }
-      },
-      "meta": {
-        "resourceType": "User",
-        "created": "2010-01-23T04:56:22Z",
-        "lastModified": "2011-05-13T04:42:34Z",
-        "version": "W\/\"3694e05e9dff591\"",
-        "location":
-          "https://example.com/v2/Users/id-of-barbara.jane.jensen"
-      }
-    },
-    {
-      "id": "id-of-john.smith",
-      "userName": "john.smith",
-      "name": {
-        "formatted": "Mr. John Smith",
-        "familyName": "Smith",
-        "givenName": "John",
-        "middleName": "",
-        "honorificPrefix": "Mr.",
-        "honorificSuffix": "III"
-      },
-      "displayName": "John Smith",
-      "nickName": "JohnS",
-      "profileUrl": "https://login.example.com/johns",
-      "emails": [
-        {
-          "value": "john.smith@example.com",
-          "type": "work",
-          "primary": true
-        },
-        {
-          "value": "john@smith.org",
-          "type": "home"
-        }
-      ],
-      "addresses": [
-        {
-          "streetAddress": "100 Universal City Plaza",
-          "locality": "Hollywood",
-          "region": "CA",
-          "postalCode": "91608",
-          "country": "USA",
-          "formatted": "100 Universal City Plaza\nHollywood, CA 91608 USA",
-          "type": "work",
-          "primary": true
-        },
-        {
-          "streetAddress": "987 Highstreet",
-          "locality": "New York",
-          "region": "CA",
-          "postalCode": "12345",
-          "country": "USA",
-          "formatted": "987 Highstreet\nNew York, CA 12345 USA",
-          "type": "home"
-        }
-      ],
-      "phoneNumbers": [
-        {
-          "value": "555-555-1256",
-          "type": "work"
-        },
-        {
-          "value": "555-555-6521",
-          "type": "mobile"
-        }
-      ],
-      "ims": [
-        {
-          "value": "anything",
-          "type": "aim"
-        }
-      ],
-      "roles": [
-        {
-        "display": "Customer Support",
-        "type": "iga",
-        "value": "CUSTOMER_SUPPORT"
-        }
-      ],
-      "photos": [
-        {
-          "value":
-            "https://photos.example.com/profilephoto/12340000000Ccne/F",
-          "type": "photo"
-        },
-        {
-          "value":
-            "https://photos.example.com/profilephoto/12340000000Ccne/T",
-          "type": "thumbnail"
-        }
-      ],
-      "entitlements": [
-        {
-        "display": "Office 365 E1",
-        "value": "STANDARDPACK",
-        "type": "license"
-        }
-      ],
-      "userType": "Employee",
-      "title": "Consultant",
-      "preferredLanguage": "en-US",
-      "locale": "en-US",
-      "timezone": "America/Los_Angeles",
-      "active": true,
-      "password": "MySecret",
-      "x509Certificates": [
-        {
-        "value": "MIIDQzCCAqy..."
-        }
-      ],
-      "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User": {
-        "employeeNumber": "991999",
-        "costCenter": "4188",
-        "organization": "Universal Studios",
-        "division": "Theme Park",
-        "department": "Tour Operations",
-        "manager": {
-          "value": "id-of-barbara.jane.jensen",
-          "displayName": "Barbara Jane Jensen"
-        }
-      },
-      "meta": {
-        "resourceType": "User",
-        "created": "2016-01-23T04:56:22Z",
-        "lastModified": "2016-05-13T04:42:34Z",
-        "version": "W\/\"3694e05e9dff591\"",
-        "location":
-          "https://example.com/v2/Users/id-of-john.smith"
-      }
-    }
-  ]
-},
-
-  "TestmodeGroups": {
-  "Resources": [
-    {
-    "displayName": "Admins",
-    "id": "id-of-admins",
-    "members": [
-      {
-        "value": "id-of-barbara.jane.jensen",
-        "display": "Barbara Jane Jensen"
-      }
-    ],
-    "meta": {
-      "resourceType": "Group",
-      "created": "2010-01-23T04:56:22Z",
-      "lastModified": "2011-05-13T04:42:34Z",
-      "location": "https://example.com/v2/Groups/id-of-admins",
-      "version": "W\/\"3694e05e9dff592\""
-    }
   },
-  {
-    "displayName": "Employees",
-    "id": "id-of-employees",
-    "members": [
+  "TestmodeUsers": {
+    "Resources": [
       {
-        "value": "id-of-john.smith",
-        "display": "John Smith"
+        "id": "id-of-barbara.jane.jensen",
+        "userName": "barbara.jane.jensen",
+        "name": {
+          "formatted": "Ms. Barbara J Jensen, III",
+          "familyName": "Jensen",
+          "givenName": "Barbara",
+          "middleName": "Jane",
+          "honorificPrefix": "Ms.",
+          "honorificSuffix": "III"
+        },
+        "displayName": "Barbara Jane Jensen",
+        "nickName": "Babs",
+        "profileUrl": "https://login.example.com/barbara.jane.jensen",
+        "emails": [
+          {
+            "value": "barbara.jane.jensen@example.com",
+            "type": "work",
+            "primary": true
+          },
+          {
+            "value": "babs@jensen.org",
+            "type": "home"
+          }
+        ],
+        "addresses": [
+          {
+            "streetAddress": "100 Universal City Plaza",
+            "locality": "Hollywood",
+            "region": "CA",
+            "postalCode": "91608",
+            "country": "USA",
+            "formatted": "100 Universal City Plaza\nHollywood, CA 91608 USA",
+            "type": "work",
+            "primary": true
+          },
+          {
+            "streetAddress": "456 Hollywood Blvd",
+            "locality": "Hollywood",
+            "region": "CA",
+            "postalCode": "91608",
+            "country": "USA",
+            "formatted": "456 Hollywood Blvd\nHollywood, CA 91608 USA",
+            "type": "home"
+          }
+        ],
+        "phoneNumbers": [
+          {
+            "value": "555-555-5555",
+            "type": "work"
+          },
+          {
+            "value": "555-555-4444",
+            "type": "mobile"
+          }
+        ],
+        "roles": [
+          {
+            "display": "User Administrator",
+            "type": "iga",
+            "value": "USER_ADMINISTRATOR"
+          }
+        ],
+        "ims": [
+          {
+            "value": "someaimhandle",
+            "type": "aim"
+          }
+        ],
+        "photos": [
+          {
+            "value": "https://photos.example.com/profilephoto/72930000000Ccne/F",
+            "type": "photo"
+          },
+          {
+            "value": "https://photos.example.com/profilephoto/72930000000Ccne/T",
+            "type": "thumbnail"
+          }
+        ],
+        "entitlements": [
+          {
+            "display": "Microsoft Entra ID Governance",
+            "value": "ENTRA_ID_GOVERNANCE",
+            "type": "license"
+          }
+        ],
+        "userType": "Employee",
+        "title": "Tour Guide",
+        "preferredLanguage": "en-US",
+        "locale": "en-US",
+        "timezone": "America/Los_Angeles",
+        "active": true,
+        "password": "t1meMa$heen",
+        "x509Certificates": [
+          {
+            "value": "MIIDQzCCAqy..."
+          }
+        ],
+        "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User": {
+          "employeeNumber": "701984",
+          "costCenter": "4130",
+          "organization": "Universal Studios",
+          "division": "Theme Park",
+          "department": "Tour Operations",
+          "manager": {
+            "value": "id-of-john.smith",
+            "$ref": "../Users/id-of-john.smith",
+            "displayName": "John Smith"
+          }
+        },
+        "meta": {
+          "resourceType": "User",
+          "created": "2010-01-23T04:56:22Z",
+          "lastModified": "2011-05-13T04:42:34Z",
+          "version": "W\/\"3694e05e9dff591\"",
+          "location": "https://example.com/v2/Users/id-of-barbara.jane.jensen"
+        }
+      },
+      {
+        "id": "id-of-john.smith",
+        "userName": "john.smith",
+        "name": {
+          "formatted": "Mr. John Smith",
+          "familyName": "Smith",
+          "givenName": "John",
+          "middleName": "",
+          "honorificPrefix": "Mr.",
+          "honorificSuffix": "III"
+        },
+        "displayName": "John Smith",
+        "nickName": "JohnS",
+        "profileUrl": "https://login.example.com/johns",
+        "emails": [
+          {
+            "value": "john.smith@example.com",
+            "type": "work",
+            "primary": true
+          },
+          {
+            "value": "john@smith.org",
+            "type": "home"
+          }
+        ],
+        "addresses": [
+          {
+            "streetAddress": "100 Universal City Plaza",
+            "locality": "Hollywood",
+            "region": "CA",
+            "postalCode": "91608",
+            "country": "USA",
+            "formatted": "100 Universal City Plaza\nHollywood, CA 91608 USA",
+            "type": "work",
+            "primary": true
+          },
+          {
+            "streetAddress": "987 Highstreet",
+            "locality": "New York",
+            "region": "CA",
+            "postalCode": "12345",
+            "country": "USA",
+            "formatted": "987 Highstreet\nNew York, CA 12345 USA",
+            "type": "home"
+          }
+        ],
+        "phoneNumbers": [
+          {
+            "value": "555-555-1256",
+            "type": "work"
+          },
+          {
+            "value": "555-555-6521",
+            "type": "mobile"
+          }
+        ],
+        "ims": [
+          {
+            "value": "anything",
+            "type": "aim"
+          }
+        ],
+        "roles": [
+          {
+            "display": "Customer Support",
+            "type": "iga",
+            "value": "CUSTOMER_SUPPORT"
+          }
+        ],
+        "photos": [
+          {
+            "value": "https://photos.example.com/profilephoto/12340000000Ccne/F",
+            "type": "photo"
+          },
+          {
+            "value": "https://photos.example.com/profilephoto/12340000000Ccne/T",
+            "type": "thumbnail"
+          }
+        ],
+        "entitlements": [
+          {
+            "display": "Office 365 E1",
+            "value": "STANDARDPACK",
+            "type": "license"
+          }
+        ],
+        "userType": "Employee",
+        "title": "Consultant",
+        "preferredLanguage": "en-US",
+        "locale": "en-US",
+        "timezone": "America/Los_Angeles",
+        "active": true,
+        "password": "MySecret",
+        "x509Certificates": [
+          {
+            "value": "MIIDQzCCAqy..."
+          }
+        ],
+        "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User": {
+          "employeeNumber": "991999",
+          "costCenter": "4188",
+          "organization": "Universal Studios",
+          "division": "Theme Park",
+          "department": "Tour Operations",
+          "manager": {
+            "value": "id-of-barbara.jane.jensen",
+            "displayName": "Barbara Jane Jensen"
+          }
+        },
+        "meta": {
+          "resourceType": "User",
+          "created": "2016-01-23T04:56:22Z",
+          "lastModified": "2016-05-13T04:42:34Z",
+          "version": "W\/\"3694e05e9dff591\"",
+          "location": "https://example.com/v2/Users/id-of-john.smith"
+        }
       }
-    ],
-    "meta": {
-      "resourceType": "Group",
-      "created": "2010-01-23T04:56:22Z",
-      "lastModified": "2011-05-13T04:42:34Z",
-      "location": "https://example.com/v2/Groups/id-of-employees",
-      "version": "W\/\"3694e05e9dff592\""
-    }
+    ]
+  },
+  "TestmodeGroups": {
+    "Resources": [
+      {
+        "displayName": "Admins",
+        "id": "id-of-admins",
+        "members": [
+          {
+            "value": "id-of-barbara.jane.jensen",
+            "display": "Barbara Jane Jensen"
+          }
+        ],
+        "meta": {
+          "resourceType": "Group",
+          "created": "2010-01-23T04:56:22Z",
+          "lastModified": "2011-05-13T04:42:34Z",
+          "location": "https://example.com/v2/Groups/id-of-admins",
+          "version": "W\/\"3694e05e9dff592\""
+        }
+      },
+      {
+        "displayName": "Employees",
+        "id": "id-of-employees",
+        "members": [
+          {
+            "value": "id-of-john.smith",
+            "display": "John Smith"
+          }
+        ],
+        "meta": {
+          "resourceType": "Group",
+          "created": "2010-01-23T04:56:22Z",
+          "lastModified": "2011-05-13T04:42:34Z",
+          "location": "https://example.com/v2/Groups/id-of-employees",
+          "version": "W\/\"3694e05e9dff592\""
+        }
+      }
+    ]
   }
-  ]
-}
 }
