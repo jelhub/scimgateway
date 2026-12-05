@@ -246,6 +246,17 @@ describe('plugin-loki', async () => {
     expect(users[1].id).toBe('id-of-barbara.jane.jensen')
   })
 
+  test('getUsers filter test (3) - date-like value on non-date attribute', async () => {
+    const newUser = { userName: 'datelike', badgeNumber: 'B-43' }
+    const created = await fetchSCIM('POST', '/Users', newUser, options.content.headers)
+    expect(created.status).toBe(201)
+    const res = await fetchSCIM('GET', '/Users?filter=badgeNumber eq "B-43"&attributes=badgeNumber', undefined, options.std.headers)
+    await fetchSCIM('DELETE', `/Users/${created.body.id}`, undefined, options.std.headers)
+    expect(res.status).toBe(200)
+    expect(res.body.Resources.length).toBe(1)
+    expect(res.body.Resources[0].badgeNumber).toBe('B-43')
+  })
+
   test('getGroups all test (1)', async () => {
     const res = await fetchSCIM('GET', '/Groups'
       + '?startIndex=1&count=100',
