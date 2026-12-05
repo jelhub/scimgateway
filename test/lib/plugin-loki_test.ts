@@ -701,6 +701,27 @@ describe('plugin-loki', async () => {
     expect(group.meta.location).toBe(`${baseUrl}/Groups/id-of-gogoloki`)
   })
 
+  test('modifyGroup remove all members test', async () => {
+    const patch = (body: Record<string, any>) => fetchSCIM('PATCH', '/Groups/id-of-gogoloki', body, options.content.headers)
+    const patchOp = (op: Record<string, any>) => patch({ schemas: ['urn:ietf:params:scim:api:messages:2.0:PatchOp'], Operations: [op] })
+    const addMembers = { op: 'add', path: 'members', value: [{ value: 'id-of-john.smith' }, { value: 'id-of-barbara.jane.jensen' }] }
+    const removeAllBodies = [
+      { schemas: ['urn:ietf:params:scim:api:messages:2.0:PatchOp'], Operations: [{ op: 'remove', path: 'members' }] }, // SCIM 2.0
+      { schemas: ['urn:ietf:params:scim:api:messages:2.0:PatchOp'], Operations: [{ op: 'replace', value: { members: [] } }] }, // SCIM 2.0
+      { schemas: ['urn:scim:schemas:core:1.0'], meta: { attributes: ['members'] } }, // SCIM 1.1
+    ]
+    expect((await patchOp({ op: 'replace', path: 'externalId', value: 'ext-gogoloki' })).status).toBe(204)
+    for (const removeAll of removeAllBodies) {
+      expect((await patchOp(addMembers)).status).toBe(204)
+      expect((await patch(removeAll)).status).toBe(204)
+      const get = await fetchSCIM('GET', '/Groups/id-of-gogoloki', undefined, options.std.headers)
+      expect(get.status).toBe(200)
+      expect(get.body.members ?? []).toEqual([]) // empty array is stripped from response
+      expect(get.body.externalId).toBe('ext-gogoloki') // other attributes not touched
+      expect(get.body.displayName).toBe('NewGoGoLoki')
+    }
+  })
+
   test('deleteGroup test', async () => {
     const res = await fetchSCIM('DELETE', '/Groups/id-of-gogoloki', undefined, options.std.headers)
     expect(res.status).toBe(204)
