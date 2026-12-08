@@ -1,0 +1,77 @@
+{
+  "scimgateway": {
+    "port": 8889,
+    "localhostonly": false,
+    "chainingBaseUrl": null,
+    "scim": {
+      "version": "2.0",
+      "skipTypeConvert": false,
+      "skipMetaLocation": false,
+      "groupMemberOfUser": false,
+      "usePutSoftSync": false
+    },
+    "log": {
+      "loglevel": {
+        "file": "debug",
+        "console": "error"
+      },
+      "customMasking": null
+    },
+    "auth": {
+      "basic": [
+        {
+          "username": "gwadmin",
+          "password": "password",
+          "readOnly": false,
+          "baseEntities": []
+        }
+      ],
+      "bearerToken": [
+        {
+          "token": null,
+          "readOnly": false,
+          "baseEntities": []
+        }
+      ],
+      "passThrough": {
+        "enabled": false,
+        "readOnly": false,
+        "baseEntities": []
+      }
+    },
+    "certificate": {
+      "key": null,
+      "cert": null,
+      "ca": null
+    },
+    "ipAllowList": []
+  },
+  "endpoint": {
+    "entity": {
+      "undefined": {
+        "connection": {
+          "baseUrls": [
+            "http://localhost:9000/api"
+          ],
+          "auth": {
+            "type": "basic",
+            "options": {
+              "username": "apiuser",
+              "password": "apipassword"
+            }
+          },
+          "options": {
+            "tls": {
+              "rejectUnauthorized": true
+            }
+          },
+          "proxy": {
+            "host": null,
+            "username": null,
+            "password": null
+          }
+        }
+      }
+    }
+  }
+}
