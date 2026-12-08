@@ -20,3 +20,4 @@ typings/
 /config/schemas/
 /config/approles/
 /config/*.db
+/test/tmp/
