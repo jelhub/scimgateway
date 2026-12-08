@@ -1,6 +1,6 @@
 # SCIM Gateway
 
-[![Build Status](https://app.travis-ci.com/jelhub/scimgateway.svg?branch=master)](https://app.travis-ci.com/github/jelhub/scimgateway)
+[![build](https://img.shields.io/github/actions/workflow/status/jelhub/scimgateway/test-release.yml?event=release&label=Build%20Status&style=flat-square)](https://github.com/jelhub/scimgateway/actions/workflows/test-release.yml?query=event%3Arelease)
 [![npm Version](https://img.shields.io/npm/v/scimgateway.svg?style=flat-square&label=latest)](https://www.npmjs.com/package/scimgateway)
 [![npm Downloads](https://img.shields.io/npm/dm/scimgateway.svg?style=flat-square)](https://www.npmjs.com/package/scimgateway)
 [![GitHub forks](https://img.shields.io/github/forks/jelhub/scimgateway.svg?style=social&label=Fork)](https://github.com/jelhub/scimgateway)
@@ -11,6 +11,8 @@
 
 SCIM Gateway is an identity integration gateway that translates **SCIM 1.1 and SCIM 2.0** requests into endpoint-specific protocols such as **REST, SQL, NoSQL, LDAP and SOAP**.
 
+**AI coding agents:** read [AGENTS.md](AGENTS.md) first. It points to the agent docs in [docs/agents/](docs/agents/) for building, configuring and debugging plugins. Setup for your agent: [Using an AI Coding Agent](#using-an-ai-coding-agent).
+
 SCIM With Your Own Intelligence!
 
 ![SCIM Gateway Architecture](https://jelhub.github.io/images/ScimGateway.svg)
@@ -19,88 +21,66 @@ SCIM With Your Own Intelligence!
 
 ## Table of Contents
 
-- [SCIM Gateway](#scim-gateway)
-  - [Table of Contents](#table-of-contents)
-  - [What's New](#whats-new)
-  - [Included Plugins](#included-plugins)
-  - [Installation](#installation)
-    - [Prerequisites](#prerequisites)
-    - [Install SCIM Gateway](#install-scim-gateway)
-    - [Verify the Default Loki Plugin](#verify-the-default-loki-plugin)
-    - [Upgrading](#upgrading)
-  - [Configuration](#configuration)
-    - [Entry Point — `index.ts`](#entry-point--indexts)
-    - [Plugin File Naming](#plugin-file-naming)
-    - [Core Options](#core-options)
-    - [Authentication](#authentication)
-      - [Basic Authentication](#basic-authentication)
-      - [Bearer Token (Shared Secret)](#bearer-token-shared-secret)
-      - [JWT (Standard)](#jwt-standard)
-      - [OAuth Client Credentials](#oauth-client-credentials)
-      - [Authentication PassThrough](#authentication-passthrough)
-    - [IP Allow List](#ip-allow-list)
-    - [TLS \& Certificates](#tls--certificates)
-      - [Using PEM files](#using-pem-files)
-      - [Using PFX / PKCS#12](#using-pfx--pkcs12)
-      - [No TLS](#no-tls)
-    - [Email Notifications](#email-notifications)
-      - [Microsoft Exchange Online (OAuth)](#microsoft-exchange-online-oauth)
-      - [Google Workspace Gmail (OAuth)](#google-workspace-gmail-oauth)
-      - [SMTP Auth](#smtp-auth)
-    - [Azure Relay](#azure-relay)
-    - [Secrets from External Sources](#secrets-from-external-sources)
-    - [Remote Log Subscription](#remote-log-subscription)
-    - [Gateway Chaining](#gateway-chaining)
-    - [HelperRest](#helperrest)
-      - [Basic Auth](#basic-auth)
-      - [Entra ID — Client Secret](#entra-id--client-secret)
-      - [Entra ID — Certificate Secret](#entra-id--certificate-secret)
-      - [Entra ID — Federated Credentials (no secrets)](#entra-id--federated-credentials-no-secrets)
-      - [General OAuth (Client Credentials)](#general-oauth-client-credentials)
-    - [Single Binary Deployment](#single-binary-deployment)
-  - [Running the Gateway](#running-the-gateway)
-    - [Manual Startup](#manual-startup)
-    - [Windows Task Scheduler](#windows-task-scheduler)
+- [Features](#features)
+- [Included Plugins](#included-plugins)
+- [How It Works](#how-it-works)
+- [Quick Start](#quick-start)
+  - [Prerequisites](#prerequisites)
+  - [Install SCIM Gateway](#install-scim-gateway)
+  - [Verify the Default Loki Plugin](#verify-the-default-loki-plugin)
+  - [Upgrading](#upgrading)
+- [Running and Deployment](#running-and-deployment)
+  - [Manual Startup](#manual-startup)
+  - [Windows Task Scheduler](#windows-task-scheduler)
   - [Docker](#docker)
-    - [Single Image](#single-image)
-    - [Docker Compose](#docker-compose)
-  - [Identity Provider Integration](#identity-provider-integration)
-    - [Microsoft Entra ID as IdP](#microsoft-entra-id-as-idp)
-    - [Symantec/Broadcom Identity Manager as IdP](#symantecbroadcom-identity-manager-as-idp)
-  - [Entra ID Provisioning Plugin](#entra-id-provisioning-plugin)
-    - [Entra ID App Registration](#entra-id-app-registration)
-    - [Plugin Configuration](#plugin-configuration)
-    - [Using with Symantec/Broadcom (ConnectorXpress)](#using-with-symantecbroadcom-connectorxpress)
-  - [API Gateway](#api-gateway)
-  - [Building Custom Plugins](#building-custom-plugins)
-    - [Setup](#setup)
-    - [Mandatory Plugin Initialization](#mandatory-plugin-initialization)
-    - [Implementation Order](#implementation-order)
-    - [Plugin Methods](#plugin-methods)
-    - [Custom Schemas](#custom-schemas)
-  - [License](#license)
-  - [Change Log](#change-log)
+  - [Single Binary Deployment](#single-binary-deployment)
+- [Configuration](#configuration)
+  - [Core Options](#core-options)
+  - [Authentication](#authentication)
+  - [IP Allow List](#ip-allow-list)
+  - [TLS & Certificates](#tls--certificates)
+  - [Secrets from External Sources](#secrets-from-external-sources)
+  - [Remote Log Subscription](#remote-log-subscription)
+  - [Email Notifications](#email-notifications)
+  - [Azure Relay](#azure-relay)
+  - [Gateway Chaining](#gateway-chaining)
+- [Security Checklist](#security-checklist)
+- [Identity Provider Integration](#identity-provider-integration)
+  - [Microsoft Entra ID as IdP](#microsoft-entra-id-as-idp)
+  - [Symantec/Broadcom Identity Manager as IdP](#symantecbroadcom-identity-manager-as-idp)
+- [Entra ID Provisioning Plugin](#entra-id-provisioning-plugin)
+  - [Entra ID App Registration](#entra-id-app-registration)
+  - [Plugin Configuration](#plugin-configuration)
+  - [Using with Symantec/Broadcom (ConnectorXpress)](#using-with-symantecbroadcom-connectorxpress)
+- [API Gateway](#api-gateway)
+- [Building Custom Plugins](#building-custom-plugins)
+  - [Using an AI Coding Agent](#using-an-ai-coding-agent)
+  - [Setup](#setup)
+  - [Mandatory Plugin Initialization](#mandatory-plugin-initialization)
+  - [Attributes and Schema](#attributes-and-schema)
+  - [Implementation Order](#implementation-order)
+  - [Plugin Methods](#plugin-methods)
+  - [HelperRest](#helperrest)
+- [License](#license)
+- [Change Log](#change-log)
 
 ---
 
-## What's New
+## Features
 
-- Cursor-based pagination [RFC 9865](https://www.rfc-editor.org/info/rfc9865) is now supported alongside the default index-based pagination. Cursor can also be used with plugins that use index-based pagination.
-- **`plugin-entra-id`** now supports Entra ID roles, access packages and MFA, in addition to reading licenses
-- **`plugin-generic`** replaces `plugin-scim` — a flexible template using `endpointMapper` with the new `valueMap` option for allowlisting and name mapping e.g., groups
-- **`GET /Roles` and `GET /Entitlements`** endpoint support, with user management via SCIM `roles` and `entitlements` attributes; `plugin-entra-id` uses `entitlements` for Entra ID licenses (read-only) and access packages (full management) and `roles` for Permanent and Eligible PIM roles (full management)
-- **AI Agent ready** — Use a `schema` object in the configuration file's `endpoint.map` settings to define and override auto-generated SCIM schema attribute properties, including `x-agent-schema` definitions that provide MCP tool instructions for autonomous provisioning agents
-- **Bun binary builds** — compile a plugin into a single executable for simplified deployment
-- **ES module / TypeScript support in Node.js** via `tsx`
-- **v6.0.0** — API method response bodies returned as-is; new `publicApi()` method for unauthenticated `/pub/api` routes; `bearerJwtAzure.tenantIdGUID` replaced by `bearerJwt.azureTenantId`
-- **Federated Identity Credentials** (Entra ID) — access Microsoft-protected resources without managing secrets, via internal JWKS
-- **External JWKS** support for JWT authentication
-- **Azure Relay** — secure outbound-only tunnel with one minute of setup
-- **ETag** and **Bulk Operations** support (SCIM RFC 7644)
-- **Remote real-time log subscription** via browser, curl, or custom client at `https://<host>/logger`
-- **Gateway chaining** — chain `gateway1 → gateway2 → gateway3 → endpoint` with reverse-proxy-style auth validation
-- **OAuth for email** — Microsoft Exchange Online and Google Workspace Gmail alongside traditional SMTP Auth
-- [SCIM Stream](https://elshaug.xyz/docs/scim-stream) — subscribe-based outbound provisioning as an alternative to traditional top-down IGA inbound provisioning
+- **SCIM 1.1 and 2.0** — users, groups, filtering, index- and cursor-based pagination ([RFC 9865](https://www.rfc-editor.org/info/rfc9865)), PATCH/PUT, Bulk Operations and ETag ([RFC 7644](https://www.rfc-editor.org/info/rfc7644))
+- **Any endpoint** — included plugins for REST, SQL, NoSQL, LDAP and SOAP, or build your own; only `id` and `userName` (groups: `displayName`) are required, all other attributes are free
+- **AI coding agent support** — `AGENTS.md`, agent docs, a plugin template, a SCIM smoke test and Agent Skills let an AI agent build and debug a plugin for your endpoint ([details](#using-an-ai-coding-agent))
+- **Config-driven mapping** — `endpointMapper` with `valueMap` for renaming and allowlisting; the SCIM schema is generated from the mapping, including descriptions and `x-agent-schema` hints for AI/MCP clients
+- **Multi-tenant** — one plugin serves several endpoints or tenants through the `baseEntity` URL segment
+- **Authentication** — basic, bearer token, JWT (including Entra ID and external JWKS), OAuth client credentials and PassThrough; per-credential read-only and tenant restrictions; IP allow list
+- **Entra ID plugin** — users, groups, PIM roles, access packages, licenses and MFA via Microsoft Graph, with federated credentials (no secrets)
+- **`/Roles` and `/Entitlements`** endpoints, and an **API gateway** mode for non-SCIM REST APIs (`/api`, `/pub/api`)
+- **Deployment** — Bun or Node.js, Docker, single binary, and Azure Relay for outbound-only connectivity
+- **Operations** — real-time remote log subscription (`/logger`), email alerts (Exchange Online, Gmail, SMTP), gateway chaining, secrets from environment variables or files
+- [SCIM Stream](https://elshaug.xyz/docs/scim-stream) — subscribe-based outbound provisioning as an alternative to traditional top-down IGA provisioning
+
+Version history: [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
@@ -120,62 +100,100 @@ SCIM With Your Own Intelligence!
 
 ---
 
-## Installation
+## How It Works
+
+```
+Identity provider (Entra ID, Okta, IGA, ...)
+      |  SCIM 1.1 / 2.0 over HTTP(S)
+      v
+SCIM Gateway   authentication, SCIM parsing, filtering, paging, PATCH/PUT conversion,
+      |        group membership handling, schemas, responses
+      v
+Plugin         your endpoint logic: getUsers, createUser, modifyUser, deleteUser, getGroups, ...
+      |
+      v
+Endpoint       REST API, database, directory, SOAP service, ...
+```
+
+The gateway does all SCIM work. A **plugin** only translates between SCIM objects and the endpoint, by implementing a few handler methods.
+
+**Plugins and configuration.** Each plugin is a TypeScript file plus a JSON configuration file with the same name prefix, and listens on its own port:
+
+```
+lib/plugin-entra-id.ts
+config/plugin-entra-id.json
+```
+
+The JSON file has two top-level objects: `scimgateway` (gateway settings: port, authentication, logging, TLS) and `endpoint` (plugin settings: connection, credentials, attribute mapping).
+
+`index.ts` defines which plugins to start:
+
+```ts
+// start one or more plugins:
+import './lib/plugin-entra-id.ts'
+export {}
+```
+
+**Multiple endpoints or tenants (`baseEntity`).** An optional first URL segment selects a configuration under `endpoint.entity`:
+
+```
+http://localhost:8880/Users            -> endpoint.entity.undefined
+http://localhost:8880/client-a/Users   -> endpoint.entity.client-a
+```
+
+**Attributes.** The gateway does not enforce the SCIM core schema. Only `id` and `userName` (users) and `id` and `displayName` (groups) are required; all other attributes can be standard SCIM attributes or the endpoint's own. See [Attributes and Schema](#attributes-and-schema).
+
+---
+
+## Quick Start
 
 ### Prerequisites
 
-Install [Bun](https://bun.sh/) first. By default Bun installs to `HOMEPATH\.bun`. To install elsewhere, set `BUN_INSTALL=<path>` as a system environment variable before running the installer. Consider adding Bun to the system path for all users.
+[Bun](https://bun.sh/) (recommended) or Node.js 22.6 or later.
+
+On Windows, Bun installs to `HOMEPATH\.bun` by default. To install elsewhere, set the system environment variable `BUN_INSTALL=<path>` before running the installer, and consider adding Bun to the system path for all users.
 
 ### Install SCIM Gateway
 
 ```sh
-mkdir c:\my-scimgateway
-cd c:\my-scimgateway
+mkdir my-scimgateway        # Windows example: mkdir c:\my-scimgateway
+cd my-scimgateway
 bun init -y
 bun install scimgateway
-bun pm trust scimgateway   # required to allow postinstall to copy example files
+bun pm trust scimgateway    # allows postinstall to copy the example files
 ```
 
-This copies `index.ts`, `lib/`, and `config/` (with example plugins) into your package directory.
+This copies `index.ts`, `lib/` and `config/` (with the example plugins), the AI agent docs and skills into the package directory.
 
 ### Verify the Default Loki Plugin
 
+`plugin-loki` is an in-memory SCIM endpoint with two test users and two test groups. Start it from the package directory:
+
 ```sh
-bun c:\my-scimgateway
+bun .
 ```
 
-Then open a browser and try:
+> Using **Node.js**: `node --import=tsx ./index.ts`
 
+Then, in another terminal (credentials `gwadmin` / `password`):
+
+```sh
+curl http://localhost:8880/ping
+curl -u gwadmin:password http://localhost:8880/Users
+curl -u gwadmin:password http://localhost:8880/Groups
+curl -u gwadmin:password http://localhost:8880/Users/id-of-john.smith
+curl -u gwadmin:password -G http://localhost:8880/Users --data-urlencode 'filter=userName eq "john.smith"'
+curl -u gwadmin:password -G http://localhost:8880/Users --data-urlencode 'filter=emails.value co "@example.com"' --data-urlencode 'attributes=userName,emails'
+curl -u gwadmin:password -G http://localhost:8880/Groups --data-urlencode 'filter=members.value eq "id-of-john.smith"' --data-urlencode 'attributes=id,displayName'
 ```
-# Health check
-http://localhost:8880/ping
 
-# List users and groups (basic auth: gwadmin / password)
-http://localhost:8880/Users
-http://localhost:8880/Groups
-
-# Real-time remote log monitoring (open a new browser)
-http://localhost:8880/logger
-
-# Fetch a specific user or group
-http://localhost:8880/Users/id-of-john.smith
-http://localhost:8880/Groups/id-of-admins
-
-# Filter examples
-http://localhost:8880/Users?filter=userName eq "john.smith"
-http://localhost:8880/Users?filter=emails.value co "@example.com"&attributes=userName,name.familyName,emails&sortBy=name.familyName&sortOrder=descending
-
-http://localhost:8880/Groups?filter=displayName eq "Admins"&excludedAttributes=members
-http://localhost:8880/Groups?filter=members.value eq "id-of-john.smith"&attributes=id,displayName,members.value
-```
+The same URLs work in a browser, which asks for the credentials. Open `http://localhost:8880/logger` in a browser to watch the log in real time.
 
 Press `Ctrl+C` to stop.
 
-> Using **Node.js**, the startup command is: `node --import=tsx ./index.ts`
-
 ### Upgrading
 
-The recommended approach is to rename the old package folder, do a fresh install, then copy your customized `index.ts`, `config/`, and `lib/` from the previous install.
+The recommended approach is to rename the old package folder, do a fresh install, then copy your customized `index.ts`, `config/` and your own plugins in `lib/` from the previous install (not the example plugins, which the new version replaces).
 
 ```sh
 # Minor upgrade
@@ -189,39 +207,131 @@ bun install scimgateway@latest
 
 ---
 
-## Configuration
+## Running and Deployment
 
-### Entry Point — `index.ts`
+### Manual Startup
 
-`index.ts` defines which plugins to start:
-
-```ts
-// Start one or more plugins:
-import './lib/plugin-entra-id.ts'
-export {}
+```sh
+bun .                         # from the package directory
+bun /path/to/my-scimgateway   # or point to the package directory (Windows: bun c:\my-scimgateway)
 ```
 
-### Plugin File Naming
+Press `Ctrl+C` to stop.
 
-Each plugin requires a TypeScript file and a JSON configuration file sharing the same name prefix:
+### Windows Task Scheduler
 
+Open Task Scheduler (`taskschd.msc`), right-click "Task Scheduler Library" → "Create Task":
+
+| Tab | Setting |
+|---|---|
+| General | Name: `SCIM Gateway`; User: `SYSTEM`; Run with highest privileges |
+| Triggers | Begin the task: At startup |
+| Actions | Start a program: `<bun-install-path>\bun.exe`; Arguments: `c:\my-scimgateway` |
+| Settings | Stop the task if it runs longer than: **Disabled** |
+
+**Verify:**
+1. Right-click → Run → confirm process appears in Task Manager
+2. Right-click → End → confirm process disappears
+3. Reboot → confirm auto-start
+
+### Docker
+
+#### Single Image
+
+```sh
+mkdir /opt/my-scimgateway
+cd /opt/my-scimgateway
+bun init -y
+bun install scimgateway
+bun pm trust scimgateway
+cp ./config/docker/* .
+cp ./config/docker/.dockerignore .
+
+# Build
+docker build --platform linux/amd64 --force-rm=true -t my-scimgateway:1.0.0 .
+
+# Create and run
+docker create --init --ulimit memlock=-1:-1 --name my-scimgateway -p 8880:8880 my-scimgateway:1.0.0
+docker start my-scimgateway
+docker stop my-scimgateway
 ```
-lib/plugin-entra-id.ts
-config/plugin-entra-id.json
+
+Consider passing `-e SEED=<random>` at create time if using encrypted configuration files.
+
+#### Docker Compose
+
+Pre-requisites: `docker-compose` and `docker-ce`
+
+```sh
+mkdir /opt/my-scimgateway && cd /opt/my-scimgateway
+bun init -y && bun install scimgateway && bun pm trust scimgateway
+cp ./config/docker/* .
+
+adduser scimgateway
+mkdir /home/scimgateway/config
+
+# Copy your plugin config to the persistent volume
+scp config/plugin-loki.json scimgateway@host:/home/scimgateway/config/
+
+docker-compose up --build -d
 ```
 
-The JSON file has two top-level objects:
+Provided compose files:
 
-```json
-{
-  "scimgateway": { ... },
-  "endpoint": { ... }
-}
+| File | Purpose |
+|---|---|
+| `docker-compose.yml` | Main compose file — set exposed ports and environment here |
+| `Dockerfile` | Main image definition |
+| `DataDockerfile` | Volume mapping |
+| `docker-compose-debug.yml` | Attach VS Code debugger |
+| `docker-compose-mssql.yml` | Compose example including an MSSQL container |
+
+**Common Docker commands:**
+
+```sh
+docker ps                                      # list running containers
+docker images                                  # list images
+docker logs scimgateway                        # view logs
+docker exec scimgateway <command>              # run command in container
+docker-compose stop / start                    # stop / restart
+docker-compose -f docker-compose.yml \
+  -f docker-compose-debug.yml up -d           # debug mode (VS Code)
 ```
 
-`scimgateway` holds gateway core settings (port, auth, logging, TLS). `endpoint` holds plugin-specific connection details (host, credentials, mappings).
+**Upgrade** (after upgrading the package with `bun install scimgateway`):
+
+```sh
+docker-compose down               # stops and removes this project's containers only
+docker-compose up --build -d      # rebuilds the image with the new version
+docker image prune -f             # optional: removes dangling (untagged) images
+```
+
+### Single Binary Deployment
+
+Compile a plugin to a self-contained native binary (no Bun/Node runtime required):
+
+```sh
+cd my-scimgateway
+
+bun build --compile ./lib/plugin-loki.ts \
+  --target=bun-darwin-arm64 \
+  --outfile ./build/plugin-loki
+
+# For target options, see: https://bun.sh/docs/compiler/executables#supported-targets
+
+cp -r ./config ./build
+
+cd build
+./plugin-loki   # binary name must match the config file prefix
+```
+
+The `config/` directory must be in the same folder as the binary.
 
 ---
+
+## Configuration
+
+The settings below go in the `scimgateway` object of the plugin's configuration file. Plugin-specific settings go in `endpoint`.
 
 ### Core Options
 
@@ -435,128 +545,6 @@ openssl req -nodes -newkey rsa:2048 -x509 -sha256 -days 3650 \
 
 ---
 
-### Email Notifications
-
-The `email` section supports alerting on errors and sending mail from plugin code via `scimgateway.sendMail()`.
-
-#### Microsoft Exchange Online (OAuth)
-
-```json
-"email": {
-  "auth": {
-    "type": "oauth",
-    "options": {
-      "azureTenantId": "<tenant-id>",
-      "clientId": "<client-id>",
-      "clientSecret": "<client-secret>"
-    }
-  },
-  "emailOnError": {
-    "enabled": true,
-    "from": "noreply@example.com",
-    "to": "ops-team@example.com",
-    "cc": null,
-    "subject": "SCIM Gateway error",
-    "sendInterval": 15
-  }
-}
-```
-
-**Entra ID requirements:**
-1. Grant the application permission `Mail.Send`
-2. Restrict which mailboxes the app can send from via an Exchange `ApplicationAccessPolicy`:
-
-```powershell
-Install-Module -Name ExchangeOnlineManagement
-Connect-ExchangeOnline
-
-New-ApplicationAccessPolicy `
-  -AppId <AppClientID> `
-  -PolicyScopeGroupId <MailEnabledSecurityGroupId> `
-  -AccessRight RestrictAccess `
-  -Description "Restrict app to specific mailboxes"
-```
-
-#### Google Workspace Gmail (OAuth)
-
-```json
-"email": {
-  "auth": {
-    "type": "oauth",
-    "options": {
-      "serviceAccountKeyFile": "google-service-account.json"
-    }
-  },
-  "emailOnError": {
-    "enabled": true,
-    "from": "sender@example.com",
-    "to": "ops@example.com"
-  }
-}
-```
-
-**Google setup:**
-1. [Google Cloud Console](https://console.cloud.google.com): create a Service Account → download the JSON key
-2. [Google Admin](https://admin.google.com): Security → API controls → Domain Wide Delegation → add Client ID with scope `https://www.googleapis.com/auth/gmail.send`
-3. Ensure `from` address has a Google Workspace license
-
-#### SMTP Auth
-
-```json
-"email": {
-  "auth": {
-    "type": "smtp",
-    "options": {
-      "host": "smtp.gmail.com",
-      "port": 587,
-      "username": "user@gmail.com",
-      "password": "app-password"
-    }
-  },
-  "emailOnError": {
-    "enabled": true,
-    "to": "ops@example.com"
-  }
-}
-```
-
----
-
-### Azure Relay
-
-Azure Relay lets the gateway listen for inbound SCIM requests over an outbound HTTPS/443 connection — no inbound firewall rules required.
-
-**Cost:** ~$10/month per Hybrid Connection listener.
-
-**Azure setup:**
-1. Create a Relay namespace in Azure → create a Hybrid Connection entity (one per plugin)
-2. Leave **Requires Client Authorization** unchecked unless your IdP includes a SAS token
-3. Copy the primary key from Shared Access Policies → RootManageSharedaccessKey
-
-**Plugin configuration:**
-
-```json
-"azureRelay": {
-  "enabled": true,
-  "connectionUrl": "https://<namespace>.servicebus.windows.net/<hybrid-connection>",
-  "apiKey": "<primary-key>",
-  "keyRule": "RootManageSharedaccessKey"
-}
-```
-
-The `connectionUrl` becomes the SCIM base URL. Examples:
-
-```
-GET https://<namespace>.servicebus.windows.net/<hybrid-connection>/Users
-GET https://<namespace>.servicebus.windows.net/<hybrid-connection>/<baseEntity>/Users
-```
-
-Multiple gateway instances sharing the same `connectionUrl` will round-robin load-balance.
-
-> Azure Relay does not support remote log subscription.
-
----
-
 ### Secrets from External Sources
 
 All configuration values can be sourced from environment variables, external JSON files, or plain text files. This supports secret managers and Kubernetes secrets.
@@ -684,6 +672,128 @@ You can also scope log output to a specific `baseEntity`: `https://<host>/<baseE
 
 ---
 
+### Email Notifications
+
+The `email` section supports alerting on errors and sending mail from plugin code via `scimgateway.sendMail()`.
+
+#### Microsoft Exchange Online (OAuth)
+
+```json
+"email": {
+  "auth": {
+    "type": "oauth",
+    "options": {
+      "azureTenantId": "<tenant-id>",
+      "clientId": "<client-id>",
+      "clientSecret": "<client-secret>"
+    }
+  },
+  "emailOnError": {
+    "enabled": true,
+    "from": "noreply@example.com",
+    "to": "ops-team@example.com",
+    "cc": null,
+    "subject": "SCIM Gateway error",
+    "sendInterval": 15
+  }
+}
+```
+
+**Entra ID requirements:**
+1. Grant the application permission `Mail.Send`
+2. Restrict which mailboxes the app can send from via an Exchange `ApplicationAccessPolicy`:
+
+```powershell
+Install-Module -Name ExchangeOnlineManagement
+Connect-ExchangeOnline
+
+New-ApplicationAccessPolicy `
+  -AppId <AppClientID> `
+  -PolicyScopeGroupId <MailEnabledSecurityGroupId> `
+  -AccessRight RestrictAccess `
+  -Description "Restrict app to specific mailboxes"
+```
+
+#### Google Workspace Gmail (OAuth)
+
+```json
+"email": {
+  "auth": {
+    "type": "oauth",
+    "options": {
+      "serviceAccountKeyFile": "google-service-account.json"
+    }
+  },
+  "emailOnError": {
+    "enabled": true,
+    "from": "sender@example.com",
+    "to": "ops@example.com"
+  }
+}
+```
+
+**Google setup:**
+1. [Google Cloud Console](https://console.cloud.google.com): create a Service Account → download the JSON key
+2. [Google Admin](https://admin.google.com): Security → API controls → Domain Wide Delegation → add Client ID with scope `https://www.googleapis.com/auth/gmail.send`
+3. Ensure `from` address has a Google Workspace license
+
+#### SMTP Auth
+
+```json
+"email": {
+  "auth": {
+    "type": "smtp",
+    "options": {
+      "host": "smtp.gmail.com",
+      "port": 587,
+      "username": "user@gmail.com",
+      "password": "app-password"
+    }
+  },
+  "emailOnError": {
+    "enabled": true,
+    "to": "ops@example.com"
+  }
+}
+```
+
+---
+
+### Azure Relay
+
+Azure Relay lets the gateway listen for inbound SCIM requests over an outbound HTTPS/443 connection — no inbound firewall rules required.
+
+**Cost:** ~$10/month per Hybrid Connection listener.
+
+**Azure setup:**
+1. Create a Relay namespace in Azure → create a Hybrid Connection entity (one per plugin)
+2. Leave **Requires Client Authorization** unchecked unless your IdP includes a SAS token
+3. Copy the primary key from Shared Access Policies → RootManageSharedaccessKey
+
+**Plugin configuration:**
+
+```json
+"azureRelay": {
+  "enabled": true,
+  "connectionUrl": "https://<namespace>.servicebus.windows.net/<hybrid-connection>",
+  "apiKey": "<primary-key>",
+  "keyRule": "RootManageSharedaccessKey"
+}
+```
+
+The `connectionUrl` becomes the SCIM base URL. Examples:
+
+```
+GET https://<namespace>.servicebus.windows.net/<hybrid-connection>/Users
+GET https://<namespace>.servicebus.windows.net/<hybrid-connection>/<baseEntity>/Users
+```
+
+Multiple gateway instances sharing the same `connectionUrl` will round-robin load-balance.
+
+> Azure Relay does not support remote log subscription.
+
+---
+
 ### Gateway Chaining
 
 Chain multiple gateways: `gateway1 → gateway2 → gateway3 → endpoint`. Each gateway validates authorization and forwards the request unless PassThrough is enabled.
@@ -717,260 +827,16 @@ scimgateway.pluginAndOrFilterEnabled = false
 
 ---
 
-### HelperRest
+## Security Checklist
 
-`HelperRest` provides a unified REST client for plugins with built-in support for authentication, retries, failover, and proxies.
+Before exposing a gateway outside your own machine:
 
-```ts
-helper.doRequest(baseEntity, method, path, body?, ctx?, options?)
-```
-
-- `baseEntity` — `'undefined'` if not used; must match a key in `endpoint.entity`
-- `method` — `GET`, `POST`, `PATCH`, `PUT`, `DELETE`
-- `path` — full URL or path appended to `baseUrl`
-- `body` — optional request body
-- `ctx` — optional, passes the `Authorization` header for PassThrough auth
-- `options` — optional overrides for connection settings
-
-**Endpoint connection structure:**
-
-```json
-"endpoint": {
-  "entity": {
-    "undefined": {
-      "connection": {
-        "baseUrls": ["https://api.example.com"],
-        "auth": {
-          "type": "basic|oauth|token|bearer|oauthSamlBearer|oauthJwtBearer",
-          "options": { ... }
-        },
-        "options": {
-          "headers": {},
-          "tls": {} // // files located in ./config/certs
-        },
-        "proxy": {}
-      }
-    }
-  }
-}
-```
-
-#### Basic Auth
-
-```json
-"connection": {
-  "baseUrls": ["https://localhost:8880"],
-  "auth": {
-    "type": "basic",
-    "options": {
-      "username": "gwadmin",
-      "password": "password"
-    }
-  },
-  "options": {
-    "tls": { "rejectUnauthorized": false, "ca": "ca.pem" }
-  }
-}
-```
-
-#### Entra ID — Client Secret
-
-```json
-"connection": {
-  "baseUrls": [],
-  "auth": {
-    "type": "oauth",
-    "options": {
-      "azureTenantId": "<tenant-id>",
-      "clientId": "<client-id>",
-      "clientSecret": "<client-secret>"
-    }
-  }
-}
-```
-
-#### Entra ID — Certificate Secret
-
-```json
-"connection": {
-  "baseUrls": [],
-  "auth": {
-    "type": "oauthJwtBearer",
-    "options": {
-      "azureTenantId": "<tenant-id>",
-      "clientId": "<client-id>",
-      "tls": {
-        "key": "key.pem",
-        "cert": "cert.pem"
-      }
-    }
-  }
-}
-```
-
-#### Entra ID — Federated Credentials (no secrets - internal JWKS)
-
-```json
-"connection": {
-  "baseUrls": [],
-  "auth": {
-    "type": "oauthJwtBearer",
-    "options": {
-      "azureTenantId": "<tenant-id>",
-      "fedCred": {
-        "issuer": "<https://FQDN-scimgateway>", // https://scimgateway.my-company.com
-        "subject": "<entra-application-client-id>",
-        "name": "<entra-fed-cred-unique-name>" // plugin-entra-id
-      }
-    }
-  }
-}
-```
-
-> The `issuer`, `subject` (Entra issuer-value), and `name` must match the Federated Credentials configured in Entra ID (scenario: "Other issuer"). The gateway must be reachable from the internet at the `issuer` URL, or use Azure Relay for outbound-only communication.
-
-#### General OAuth (Client Credentials)
-
-```json
-"connection": {
-  "baseUrls": ["https://api.example.com"],
-  "auth": {
-    "type": "oauth",
-    "options": {
-      "tokenUrl": "https://idp.example.com/oauth/token",
-      "clientId": "<client-id>",
-      "clientSecret": "<client-secret>"
-    }
-  }
-}
-```
-
-Use VS Code IntelliSense on `HelperRest.doRequest()` for full type and option documentation.
-
----
-
-### Single Binary Deployment
-
-Compile a plugin to a self-contained native binary (no Bun/Node runtime required):
-
-```sh
-cd my-scimgateway
-
-bun build --compile ./lib/plugin-loki.ts \
-  --target=bun-darwin-arm64 \
-  --outfile ./build/plugin-loki
-
-# See https://bun.sh/docs/bundler/executables#cross-compile-to-other-platforms for all targets
-
-cp -r ./config ./build
-
-cd build
-./plugin-loki   # binary name must match the config file prefix
-```
-
-The `config/` directory must be in the same folder as the binary.
-
----
-
-## Running the Gateway
-
-### Manual Startup
-
-```sh
-# All three are equivalent:
-bun c:\my-scimgateway
-bun c:\my-scimgateway\index.ts
-bun . # from the package root
-```
-
-Press `Ctrl+C` to stop.
-
-### Windows Task Scheduler
-
-Open Task Scheduler (`taskschd.msc`), right-click "Task Scheduler Library" → "Create Task":
-
-| Tab | Setting |
-|---|---|
-| General | Name: `SCIM Gateway`; User: `SYSTEM`; Run with highest privileges |
-| Triggers | Begin the task: At startup |
-| Actions | Start a program: `<bun-install-path>\bun.exe`; Arguments: `c:\my-scimgateway` |
-| Settings | Stop the task if it runs longer than: **Disabled** |
-
-**Verify:**
-1. Right-click → Run → confirm process appears in Task Manager
-2. Right-click → End → confirm process disappears
-3. Reboot → confirm auto-start
-
----
-
-## Docker
-
-### Single Image
-
-```sh
-mkdir /opt/my-scimgateway
-cd /opt/my-scimgateway
-bun init -y
-bun install scimgateway
-bun pm trust scimgateway
-cp ./config/docker/* .
-cp ./config/docker/.dockerignore .
-
-# Build
-docker build --platform linux/amd64 --force-rm=true -t my-scimgateway:1.0.0 .
-
-# Create and run
-docker create --init --ulimit memlock=-1:-1 --name my-scimgateway -p 8880:8880 my-scimgateway:1.0.0
-docker start my-scimgateway
-docker stop my-scimgateway
-```
-
-Consider passing `-e SEED=<random>` at create time if using encrypted configuration files.
-
-### Docker Compose
-
-Pre-requisites: `docker-compose` and `docker-ce`
-
-```sh
-mkdir /opt/my-scimgateway && cd /opt/my-scimgateway
-bun init -y && bun install scimgateway && bun pm trust scimgateway
-cp ./config/docker/* .
-
-adduser scimgateway
-mkdir /home/scimgateway/config
-
-# Copy your plugin config to the persistent volume
-scp config/plugin-loki.json scimgateway@host:/home/scimgateway/config/
-
-docker-compose up --build -d
-```
-
-Provided compose files:
-
-| File | Purpose |
-|---|---|
-| `docker-compose.yml` | Main compose file — set exposed ports and environment here |
-| `Dockerfile` | Main image definition |
-| `DataDockerfile` | Volume mapping |
-| `docker-compose-debug.yml` | Attach VS Code debugger |
-| `docker-compose-mssql.yml` | Compose example including an MSSQL container |
-
-**Common Docker commands:**
-
-```sh
-docker ps                                      # list running containers
-docker images                                  # list images
-docker logs scimgateway                        # view logs
-docker exec scimgateway <command>              # run command in container
-docker-compose stop / start                    # stop / restart
-docker-compose -f docker-compose.yml \
-  -f docker-compose-debug.yml up -d           # debug mode (VS Code)
-
-# Upgrade — remove old container and dangling images first
-docker rm scimgateway
-docker rm $(docker ps -a -q)
-docker rmi $(docker images -q -f "dangling=true")
-```
+- **Change the default credentials.** The example configurations use `gwadmin` / `password`. Prefer bearer token or JWT for identity providers, and remove methods you do not use.
+- **Use TLS** ([TLS & Certificates](#tls--certificates)), or `localhostonly: true` when the client runs on the same host.
+- **Restrict callers** with `ipAllowList`, `readOnly` credentials where only reading is needed (e.g. log collection), and `baseEntities` per credential.
+- **Keep secrets out of files you share.** Cleartext secrets are encrypted on first start; prefer `process.env.*` references ([Secrets from External Sources](#secrets-from-external-sources)) and set `SEED` when encrypted files move between machines or containers.
+- **Know the unauthenticated paths.** `/ping` and the OAuth discovery documents need no credentials, and neither does `/pub/api` (`publicApi`): a plugin that implements it must do its own access control.
+- **The log stream contains provisioning data.** `/logger` requires authentication; give log readers a `readOnly` credential.
 
 ---
 
@@ -1056,7 +922,7 @@ The `baseEntity` parameter enables multi-tenant setups — create multiple endpo
 2. **Overview** — copy Application (client) ID and Directory (tenant) ID
 3. **Certificates & secrets → New client secret** — copy the value
 4. **API permissions → Add → Microsoft Graph → Application permissions:**
-   - `Directory.ReadWriteAll`
+   - `Directory.ReadWrite.All`
    - `Organization.ReadWrite.All`
    - Additional for signInActivity, MFA, roles, and access packages:
      - `AuditLog.Read.All` *(sign-in activity; only if using `map.user.signInActivity`; requires Entra ID Premium)*
@@ -1085,7 +951,7 @@ export {}
 ```json
 {
   "scimgateway": {
-    "scim": { "version": "2.0", "skipTypeConvert": true}, // skipTypeConvert if Access Package management (entitlements)
+    "scim": { "version": "2.0", "skipTypeConvert": true },
     "auth": {
       "basic": [
         {
@@ -1121,7 +987,7 @@ export {}
 }
 ```
 
-`clientSecret` and any proxy passwords are automatically encrypted on the first connection.
+`clientSecret` and any proxy passwords are automatically encrypted on the first connection. `skipTypeConvert: true` is needed when managing access packages (`entitlements`).
 
 **Multi-tenant setup:**
 
@@ -1184,12 +1050,46 @@ See `lib/plugin-api.ts` for a complete example.
 
 **Recommended editor:** [Visual Studio Code](https://code.visualstudio.com/) — provides IntelliSense for all `scimgateway` methods.
 
+### Using an AI Coding Agent
+
+SCIM Gateway ships guidance that lets an AI coding agent (GitHub Copilot, Claude Code, OpenAI Codex, Cursor, ...) build, test and debug a plugin for your endpoint:
+
+| File / folder | Content |
+|---|---|
+| `AGENTS.md` | Entry point: what the project is, rules for agents, which doc to read for which task |
+| `docs/agents/` | Plugin recipe, handler contracts, request flow, HelperRest, schema, configuration, troubleshooting, a plugin template and a SCIM smoke-test script |
+| Agent Skills | `scimgateway-new-plugin`, `scimgateway-debug-plugin`, `scimgateway-schema` (step-by-step procedures) |
+
+**Setup.** After `bun install scimgateway`, the `postinstall` script copies these into your project:
+
+- `AGENTS.md` (only if missing) and `CLAUDE.md` containing `@AGENTS.md` (only if missing). If your project already has its own `CLAUDE.md`, add the line `@AGENTS.md` to it
+- `docs/agents/` (updated on every install)
+- the skills to `.github/skills/` (GitHub Copilot), `.claude/skills/` (Claude Code) and `.agents/skills/` (OpenAI Codex), updated on every install
+
+Most agents read `AGENTS.md` (Claude Code: `CLAUDE.md`) and discover the skills automatically when you open the project folder; no further configuration is needed. If your agent does not, tell it to read `AGENTS.md` first. Skills can also be started explicitly, e.g. `/scimgateway-new-plugin` in GitHub Copilot or Claude Code.
+
+**Example prompts:**
+
+```text
+Build a SCIM Gateway plugin for our HR REST API. API docs: https://hr.example.com/api/docs
+Users only, no groups. Authentication is an API key in the X-API-Key header.
+
+My plugin-acme returns 404 when Entra ID provisions users. Find out why and fix it.
+
+Publish our custom attributes badgeNumber and costCenter in the SCIM schema for plugin-acme.
+```
+
+The agent will first ask about your endpoint (API docs, authentication, user id, attributes, groups), then build `lib/plugin-<name>.ts` + `config/plugin-<name>.json` and verify it with the smoke test.
+
+Note: `docs/agents/`, the skills and the example `lib/plugin-*.ts` files are overwritten on every install. Keep your own plugins under your own prefix (e.g. `plugin-acme`).
+
 ### Setup
 
-1. Copy the closest matching example plugin (e.g. `lib/plugin-mssql.ts` + `config/plugin-mssql.json`) and rename both with your prefix (e.g. `plugin-mine`)
+1. Copy the closest matching example plugin (e.g. `lib/plugin-mssql.ts` + `config/plugin-mssql.json`) and rename both with your prefix (e.g. `plugin-mine`).
+   For a REST API with its own data model, start from the template instead: `docs/agents/plugin-template.ts` + `docs/agents/plugin-template.json` (copy them to `lib/plugin-mine.ts` and `config/plugin-mine.json`). It implements all user and group methods against an example API; replace the paths and attribute mapping marked `TODO`. See [docs/agents/plugin-template.md](docs/agents/plugin-template.md)
 2. Set a unique `port` in `config/plugin-mine.json`
 3. Add your plugin to `index.ts`: `import './lib/plugin-mine.ts'`
-4. Start the gateway and verify
+4. Start the gateway and verify, e.g. `bun docs/agents/scim-smoke-test.ts --url http://localhost:<port> --write --groups` (see [docs/agents/testing.md](docs/agents/testing.md))
 
 ### Mandatory Plugin Initialization
 
@@ -1204,6 +1104,17 @@ scimgateway.pluginAndOrFilterEnabled = false
 // end - mandatory plugin initialization
 ```
 
+### Attributes and Schema
+
+Only `id` and `userName` (users) and `id` and `displayName` (groups) are required. The gateway does not validate or strip other attributes: a plugin can use standard SCIM attributes where identity providers expect them (`name`, `emails`, `active`, ...) and the endpoint's own attribute names for everything else.
+
+Clients discover the supported attributes from `GET /Schemas`. To publish a schema that matches your endpoint:
+
+- **`endpoint.map.user` / `endpoint.map.group`** in the configuration file (used by `endpointMapper`): the default user/group schema is replaced by one generated from the mapping. A `schema` object per attribute overrides the generated properties, e.g. `description` or `x-agent-schema` for AI/MCP clients (see `plugin-generic`, `plugin-ldap` and `plugin-entra-id`). A plugin that maps attributes in code can still use `endpoint.map` only to generate the schema.
+- **A custom `scimdef-v2.json`** (or `scimdef-v1.json`): copy `node_modules/scimgateway/lib/scimdef-v2.json` to your `lib/` and edit it. The gateway uses the copy when it finds it next to the plugin.
+
+Details: [docs/agents/schema.md](docs/agents/schema.md).
+
 ### Implementation Order
 
 Build and test incrementally:
@@ -1215,6 +1126,8 @@ Build and test incrementally:
 5. **`modifyUser`** — update accounts
 6. **`getGroups`** — re-enable with real logic if groups are supported
 7. **`createGroup`**, **`deleteGroup`**, **`modifyGroup`** — group lifecycle
+
+What each method receives and must return: [docs/agents/plugin-api-reference.md](docs/agents/plugin-api-reference.md). Which methods the gateway calls for each SCIM request: [docs/agents/architecture.md](docs/agents/architecture.md).
 
 ### Plugin Methods
 
@@ -1246,13 +1159,137 @@ Build and test incrementally:
 
 Use VS Code IntelliSense on any method for inline documentation and type information.
 
-### Custom Schemas
+### HelperRest
 
-If a plugin includes `endpointMapper` configuration (`endpoint.map.user/group`), SCIM schemas are generated based on the configured mappings (see plugin-generic, plugin-ldap, and plugin-entra-id).
+`HelperRest` provides a unified REST client for plugins with built-in support for authentication, retries, failover, and proxies.
 
-Default schema settings can be overridden per attribute by including a schema object in the attributes mapping configuration (see plugin-entra-id).
+```ts
+helper.doRequest(baseEntity, method, path, body?, ctx?, options?)
+```
 
-To use custom SCIM schemas with no `endpointMapper` configuration, copy `node_modules/scimgateway/lib/scimdef-v2.json` (or `scimdef-v1.json`) to `lib/` and edit as needed. The gateway will use your version when it detects the file.
+- `baseEntity` — `'undefined'` if not used; must match a key in `endpoint.entity`
+- `method` — `GET`, `POST`, `PATCH`, `PUT`, `DELETE`
+- `path` — full URL or path appended to `baseUrl`
+- `body` — optional request body
+- `ctx` — optional, passes the `Authorization` header for PassThrough auth
+- `options` — optional overrides for connection settings
+
+**Endpoint connection structure:**
+
+```json
+"endpoint": {
+  "entity": {
+    "undefined": {
+      "connection": {
+        "baseUrls": ["https://api.example.com"],
+        "auth": {
+          "type": "basic|oauth|token|bearer|oauthSamlBearer|oauthJwtBearer",
+          "options": { ... }
+        },
+        "options": {
+          "headers": {},
+          "tls": {}
+        },
+        "proxy": {}
+      }
+    }
+  }
+}
+```
+
+TLS files (`key`, `cert`, `ca`) are located in `config/certs/` unless an absolute path is given.
+
+#### Basic Auth
+
+```json
+"connection": {
+  "baseUrls": ["https://localhost:8880"],
+  "auth": {
+    "type": "basic",
+    "options": {
+      "username": "gwadmin",
+      "password": "password"
+    }
+  },
+  "options": {
+    "tls": { "rejectUnauthorized": false, "ca": "ca.pem" }
+  }
+}
+```
+
+#### Entra ID — Client Secret
+
+```json
+"connection": {
+  "baseUrls": [],
+  "auth": {
+    "type": "oauth",
+    "options": {
+      "azureTenantId": "<tenant-id>",
+      "clientId": "<client-id>",
+      "clientSecret": "<client-secret>"
+    }
+  }
+}
+```
+
+#### Entra ID — Certificate Secret
+
+```json
+"connection": {
+  "baseUrls": [],
+  "auth": {
+    "type": "oauthJwtBearer",
+    "options": {
+      "azureTenantId": "<tenant-id>",
+      "clientId": "<client-id>",
+      "tls": {
+        "key": "key.pem",
+        "cert": "cert.pem"
+      }
+    }
+  }
+}
+```
+
+#### Entra ID — Federated Credentials (no secrets - internal JWKS)
+
+```json
+"connection": {
+  "baseUrls": [],
+  "auth": {
+    "type": "oauthJwtBearer",
+    "options": {
+      "azureTenantId": "<tenant-id>",
+      "fedCred": {
+        "issuer": "<https://FQDN-scimgateway>",
+        "subject": "<entra-application-client-id>",
+        "name": "<entra-fed-cred-unique-name>"
+      }
+    }
+  }
+}
+```
+
+> `issuer` is the gateway's public base URL (e.g. `https://scimgateway.my-company.com`) and `name` a unique name (e.g. `plugin-entra-id`). The `issuer`, `subject` (Entra issuer-value), and `name` must match the Federated Credentials configured in Entra ID (scenario: "Other issuer"). The gateway must be reachable from the internet at the `issuer` URL, or use Azure Relay for outbound-only communication.
+
+#### General OAuth (Client Credentials)
+
+```json
+"connection": {
+  "baseUrls": ["https://api.example.com"],
+  "auth": {
+    "type": "oauth",
+    "options": {
+      "tokenUrl": "https://idp.example.com/oauth/token",
+      "clientId": "<client-id>",
+      "clientSecret": "<client-secret>"
+    }
+  }
+}
+```
+
+Use VS Code IntelliSense on `HelperRest.doRequest()` for full type and option documentation. Error handling, retries, all auth types and OData paging: [docs/agents/helper-rest.md](docs/agents/helper-rest.md).
 
 ---
 
@@ -1263,4 +1300,5 @@ MIT © [Jarle Elshaug](https://www.elshaug.xyz)
 ---
 
 ## Change Log
+
 For a detailed history of changes, please see the [Change Log](https://github.com/jelhub/scimgateway/blob/master/CHANGELOG.md).
