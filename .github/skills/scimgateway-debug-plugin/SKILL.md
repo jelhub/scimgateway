@@ -14,6 +14,7 @@ Reference docs:
 - [plugin-api-reference.md](../../../docs/agents/plugin-api-reference.md): what each handler receives and must return
 - [helper-rest.md](../../../docs/agents/helper-rest.md): endpoint auth, HelperRest errors and retries
 - [configuration.md](../../../docs/agents/configuration.md): config values, secrets, logging
+- [testing.md](../../../docs/agents/testing.md): how to reproduce requests and run smoke tests
 
 ## Procedure
 
