@@ -14,6 +14,7 @@ typings/
 /node_modules/
 /build/
 /.vscode/
+/.devcontainer/
 /dbinit/
 /logs/
 /config/certs/
