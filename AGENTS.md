@@ -4,12 +4,9 @@ Guidance for AI coding agents working with SCIM Gateway. The usual task is: **bu
 that connects SCIM Gateway to the user's own endpoint** (a REST API, database, directory, SOAP
 service, ...). Read this file first, then load only the `docs/agents/*` files your task needs.
 
-> Verified against scimgateway **v6.3.1**. If `package.json` shows a newer version, check
-> `CHANGELOG.md` for contract changes before trusting these docs.
-
 ## What this project is
 
-SCIM Gateway receives **SCIM 1.1 / 2.0** requests from identity providers (Entra ID, Okta,
+SCIM Gateway receives **SCIM 1.1 / 2.0** requests from custom APIs or identity providers (Entra ID, Okta,
 One Identity, Symantec, ...) and translates them into calls to an endpoint. The gateway core
 (`lib/scimgateway.ts`) does HTTP, authentication, SCIM parsing, filtering, paging, schemas,
 PATCH/PUT conversion, group membership orchestration and response formatting. A **plugin** only
