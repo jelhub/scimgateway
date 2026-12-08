@@ -1,0 +1,39 @@
+# SCIM Gateway
+
+> Gateway that translates SCIM 1.1/2.0 requests from identity providers into REST, SQL, NoSQL, LDAP and SOAP calls. Endpoints are implemented as small TypeScript plugins (Bun / Node.js). MIT licensed.
+
+Start with AGENTS.md, then load only the docs your task needs. The usual agent task is building a plugin for a user's own endpoint.
+
+## Agent docs
+
+- [AGENTS.md](AGENTS.md): what the project is, rules for agents, commands, doc index
+- [Building a plugin](docs/agents/building-a-plugin.md): questions to ask the user, choosing a starting point, build order, definition of done
+- [Plugin API reference](docs/agents/plugin-api-reference.md): handler signatures, getObj, attrObj, multivalue shapes, return values, errors
+- [Architecture](docs/agents/architecture.md): URL shape, request pipeline, which handlers each SCIM request calls
+- [HelperRest](docs/agents/helper-rest.md): REST client for plugins: endpoint auth types, errors, retries, OData paging
+- [Attributes and schema](docs/agents/schema.md): only id/userName/displayName are required, custom attributes, custom schema via endpoint.map or scimdef copy
+- [endpointMapper](docs/agents/endpoint-mapper.md): config-driven attribute mapping, valueMap, generated schema, AI/MCP hints
+- [Configuration](docs/agents/configuration.md): config file, secrets, gateway auth, logging
+- [Plugin template](docs/agents/plugin-template.md): runnable REST plugin skeleton ([code](docs/agents/plugin-template.ts), [config](docs/agents/plugin-template.json))
+- [Testing](docs/agents/testing.md): smoke test script ([scim-smoke-test.ts](docs/agents/scim-smoke-test.ts)), mocks, curl, bun tests
+- [Troubleshooting](docs/agents/troubleshooting.md): symptom-to-cause table, debugging workflow, patterns not to copy
+
+## Agent skills
+
+- [scimgateway-new-plugin](.github/skills/scimgateway-new-plugin/SKILL.md): build a plugin for a new endpoint
+- [scimgateway-debug-plugin](.github/skills/scimgateway-debug-plugin/SKILL.md): diagnose a misbehaving plugin
+- [scimgateway-schema](.github/skills/scimgateway-schema/SKILL.md): custom attributes and schema
+
+## Project docs
+
+- [README](README.md): install, configuration, authentication, TLS, Docker, IdP integration
+- [CHANGELOG](CHANGELOG.md): contract changes per version
+
+## Reference implementations
+
+- [lib/plugin-loki.ts](lib/plugin-loki.ts): in-memory SCIM endpoint, most complete reference for SCIM semantics
+- [lib/plugin-generic.ts](lib/plugin-generic.ts): REST, config-driven via endpointMapper
+- [lib/plugin-entra-id.ts](lib/plugin-entra-id.ts): Microsoft Graph, OData paging, roles, entitlements
+- [lib/plugin-ldap.ts](lib/plugin-ldap.ts): LDAP / Active Directory
+- [lib/plugin-api.ts](lib/plugin-api.ts): non-SCIM API gateway mode
+- [lib/scimgateway.ts](lib/scimgateway.ts): core; JSDoc on the plugin handler declarations is the authoritative contract
