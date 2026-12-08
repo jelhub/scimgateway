@@ -183,7 +183,7 @@ if (!groupAttributes.includes('members.value')) groupAttributes.push('members.va
         permission[baseEntity].eligible = true
       } else {
         permission[baseEntity].eligible = false
-        if (mapAttributesTo.includes('roles')) scimgateway.logWarn(baseEntity, `PIM eligible role functionality has been deactivated because it requires either a P2 or Governance license, as well as the minimum API permission 'RoleEligibilitySchedule.Read.All'`)
+        if (mapAttributesTo.includes('roles')) scimgateway.logWarn(baseEntity, `PIM eligible role functionality has been deactivated because it requires either a P2 or Governance license, as well as the minimum API permission 'RoleEligibilitySchedule.Read.Directory'`)
       }
       if (permanentScheduleResult.status === 'fulfilled') {
         permission[baseEntity].permanentSchedule = true
@@ -725,7 +725,7 @@ scimgateway.modifyUser = async (baseEntity, id, attrObj, ctx) => {
             },
           }
         } else {
-          if (r.type === 'eligible') throw new Error(`${action} error: add/remove eligible roles requires permission RoleEligibilitySchedule.ReadWrite.All`)
+          if (r.type === 'eligible') throw new Error(`${action} error: add/remove eligible roles requires permission RoleEligibilitySchedule.ReadWrite.Directory`)
           path = '/roleManagement/directory/roleAssignments'
           body = {
             principalId: id,
@@ -758,7 +758,7 @@ scimgateway.modifyUser = async (baseEntity, id, attrObj, ctx) => {
               justification: 'Automated revoke submitted by SCIM Gateway',
             }
           } else {
-            if (r.type === 'eligible') throw new Error(`${action} error: add/remove eligible roles requires permission RoleEligibilitySchedule.ReadWrite.All`)
+            if (r.type === 'eligible') throw new Error(`${action} error: add/remove eligible roles requires permission RoleEligibilitySchedule.ReadWrite.Directory`)
             method = 'DELETE'
             path = `/roleManagement/directory/roleAssignments/${rm.assignmentId}`
             body = null
