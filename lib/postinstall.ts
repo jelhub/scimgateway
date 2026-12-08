@@ -61,6 +61,25 @@ fs.writeFileSync('../../config/docker/docker-compose.yml', fs.readFileSync('./co
 fs.writeFileSync('../../config/docker/Dockerfile', fs.readFileSync('./config/docker/Dockerfile'))
 
 fs.writeFileSync('../../LICENSE', fs.readFileSync('./LICENSE'))
+
+// AI agent docs: docs/agents is always updated to match the installed version, AGENTS.md only if missing
+if (!fsExistsSync('../../docs')) fs.mkdirSync('../../docs')
+if (!fsExistsSync('../../docs/agents')) fs.mkdirSync('../../docs/agents')
+for (const f of fs.readdirSync('./docs/agents')) {
+  fs.writeFileSync(`../../docs/agents/${f}`, fs.readFileSync(`./docs/agents/${f}`))
+}
+if (!fsExistsSync('../../AGENTS.md')) fs.writeFileSync('../../AGENTS.md', fs.readFileSync('./AGENTS.md'))
+if (!fsExistsSync('../../CLAUDE.md')) fs.writeFileSync('../../CLAUDE.md', '@AGENTS.md\n') // Claude Code reads CLAUDE.md, which imports AGENTS.md
+
+// AI agent skills (scimgateway-*), always updated: Copilot (.github/skills), Claude (.claude/skills), Codex (.agents/skills)
+if (fsExistsSync('./.github/skills')) {
+  for (const target of ['../../.github/skills', '../../.claude/skills', '../../.agents/skills']) {
+    for (const skill of fs.readdirSync('./.github/skills')) {
+      if (!skill.startsWith('scimgateway-')) continue
+      fs.cpSync(`./.github/skills/${skill}`, `${target}/${skill}`, { recursive: true, force: true })
+    }
+  }
+}
 if (!fsExistsSync('../../index.ts')) fs.writeFileSync('../../index.ts', fs.readFileSync('./index.ts'))
 else {
   const buf = fs.readFileSync('../../index.ts', 'utf-8')
