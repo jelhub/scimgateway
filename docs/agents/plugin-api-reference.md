@@ -63,7 +63,7 @@ API-gateway handlers (non-SCIM, `lib/plugin-api.ts`). The return value is sent t
 | `attribute` | SCIM attribute path, normalized to schema casing (`username` arrives as `userName`). Examples: `userName`, `name.familyName`, `members.value`, `emails.value` (a filter on `emails` arrives as `emails.value`), `emails.type` (from `emails[type eq "work"]`), `urn:ietf:params:scim:schemas:extension:enterprise:2.0:User:manager.value` |
 | `operator` | Lower-case: `eq`, `ne`, `co`, `sw`, `ew`, `gt`, `ge`, `lt`, `le`, `pr` (present, no `value`), `not pr` (custom: absent) |
 | `value` | Filter value as a string, quotes removed |
-| `rawFilter` | The original filter string (URL-decoded). Set for client filters, also when `attribute`/`operator` are not |
+| `rawFilter` | The original filter string (URL-decoded). Set on **every** client-filtered request (including simple filters), as well as unparsed complex filters. `undefined` on internal gateway lookups |
 | `startIndex` | 1-based page start. Set on client list requests (default 1); **undefined on internal lookups** |
 | `count` | Page size. Set on client list requests (default 200); **undefined on internal lookups**; `0` means "only totalResults" |
 | `cursor` | `undefined` = index paging. `null` = first page of a cursor-paging request. A string = the `nextCursor` your plugin returned for the previous page (see [Pagination](#pagination)) |
@@ -72,8 +72,28 @@ API-gateway handlers (non-SCIM, `lib/plugin-api.ts`). The return value is sent t
 Always default paging values yourself: `const startIndex = getObj.startIndex || 1`,
 `const count = getObj.count ?? 200`.
 
-Filters on `password` are rejected by the gateway. Complex filters the gateway cannot split
-(mixed `and`/`or`, `not (...)`, nested brackets) arrive with only `rawFilter` set.
+Filters on `password` are rejected by the gateway. For a simple quoted filter such as
+`GET /Users?filter=userName eq "someone@example.com"`, **both** the parsed fields and `rawFilter`
+are populated:
+
+```json
+{
+  "attribute": "userName",
+  "operator": "eq",
+  "value": "someone@example.com",
+  "rawFilter": "userName eq \"someone@example.com\"",
+  "startIndex": 1,
+  "count": 200
+}
+```
+
+Only quoted filter values (`attr op "val"`), `attr pr`, and `attr not pr` are parsed into
+`attribute`/`operator`/`value`. Unquoted literals (e.g. `active eq true` without quotes) and
+complex filters the gateway cannot split (mixed `and`/`or`, `not (...)`, nested brackets) arrive
+with `operator`/`attribute`/`value` as `undefined` and only `rawFilter` set. **Always check
+`if (getObj.operator)` before `else if (getObj.rawFilter)`** (or check
+`getObj.rawFilter && !getObj.operator`). Checking `if (getObj.rawFilter)` first will wrongly reject
+valid `userName`, `displayName`, and `members.value` filters.
 
 ### attributes
 
@@ -102,8 +122,9 @@ throw err
 ```
 
 With the default `pluginAndOrFilterEnabled = false` the gateway resolves `a and b` / `a or b`
-(not mixed) by calling your handler once per simple condition (5 at a time) and intersecting or
-merging the results by `id`. That needs simple-filter support for each attribute involved.
+(not mixed, quoted values only) by calling your handler once per simple condition (5 at a time,
+with `startIndex`, `count`, and `rawFilter` `undefined`) and intersecting or merging the results by
+`id`. That needs simple-filter support for each attribute involved.
 
 ### Return value
 
@@ -119,9 +140,11 @@ merging the results by `id`. That needs simple-filter support for each attribute
   ([schema.md](schema.md)).
 - Keep the shapes the gateway relies on: `groups` / `members` as `[{ value: <id>, display? }]`,
   type-converted multivalues as arrays of `{ value, type }`, extension attributes under their `urn:` key.
-- `totalResults`: the total number of matching endpoint objects, not the page length. If unknown,
-  return a number that is larger than what has been read so far (e.g. `startIndex - 1 + page.length + 1`)
-  so the client asks for the next page. The gateway falls back to `Resources.length` when falsy.
+- `totalResults`: the total number of matching endpoint objects, not the page length. Must be at
+  least `startIndex - 1 + Resources.length` when returning items (the gateway clears `Resources` to
+  `[]` if `startIndex > totalResults`). If unknown, return a number larger than what has been read so
+  far (e.g. `startIndex - 1 + page.length + 1`) so the client asks for the next page. The gateway
+  falls back to `Resources.length` when falsy.
 - If the endpoint cannot page, fetch all and slice: `all.slice(startIndex - 1, startIndex - 1 + count)`.
 - Optional extras: `startIndex` (if the endpoint changed it), `nextCursor` (native cursor paging),
   `meta: { created, lastModified, version }` (`meta.version` is used as the ETag if present).
@@ -135,14 +158,14 @@ merging the results by `id`. That needs simple-filter support for each attribute
 
 ### Pagination
 
-Index paging (`startIndex`/`count`) is the default and works with every client. Since v6.3.0 clients
-may also use cursor paging (RFC 9865): the gateway encodes `startIndex`/`count` into an opaque cursor,
-so a plugin that implements index paging supports cursors with no extra work.
+Cursor-based pagination (RFC 9865) is supported alongside the default index-based pagination (`startIndex`/`count`).
 
-If the endpoint only supports its own continuation token: when `getObj.cursor !== undefined`, return
-`nextCursor: <endpoint token>` (or `null` on the last page). On the next request you get it back in
-`getObj.cursor` (together with the computed `startIndex`). For OData `@odata.nextLink` APIs, HelperRest
-does this for you via `ctx.paging` (see [helper-rest.md](helper-rest.md#odata-paging)).
+- **Gateway-managed cursor paging (automatic)**: If your plugin implements index paging (`startIndex`/`count` and `totalResults`) and does **not** set `nextCursor`, the gateway supports `?cursor` / `?cursor=<token>` automatically. It decodes `startIndex` and `count` from the client's cursor into `getObj.startIndex` / `getObj.count` (defaulting `count` when omitted) and encodes the next page offset into `nextCursor` in the response.
+- **Native endpoint cursors (`nextCursor`)**: If the endpoint only supports its own continuation token (cannot jump to an arbitrary offset), pass `nextCursor` back when `getObj.cursor !== undefined`:
+  - First page (`GET /Users?cursor`): `getObj.cursor` is `null` and `getObj.startIndex` is `1`.
+  - Next pages (`GET /Users?cursor=<token>`): `getObj.cursor` is the `<token>` you previously returned in `nextCursor`, together with the gateway-computed `getObj.startIndex`.
+  - Last page: set `nextCursor: null` (or omit it when `startIndex + Resources.length >= totalResults`).
+- **OData `@odata.nextLink` APIs**: `HelperRest` handles both index paging and cursor pagination automatically via `ctx.paging` (see [helper-rest.md](helper-rest.md#odata-paging)).
 
 ## createUser
 
@@ -180,7 +203,9 @@ gateway has already checked that every member id exists. Return `{ id }` or `nul
 ## deleteUser / deleteGroup
 
 Receive the endpoint `id`. Return `null`. Before `deleteUser`, the gateway removes the user from all
-its groups via `modifyGroup` (errors ignored). Entra ID normally never deletes; it sends
+its groups via `modifyGroup` (errors ignored). The gateway's pre-delete lookup is only for logging and
+ignores errors, so returning `404` for an unknown id requires `deleteUser`/`deleteGroup` to throw a
+404 (via HelperRest or `err.name += '#404'`). Entra ID normally never deletes; it sends
 `PATCH active=false`, which arrives in `modifyUser`.
 
 ## modifyUser
@@ -225,7 +250,8 @@ const updated = scimgateway.patchObj(stored, attrObj) // handles '', type-keyed 
 - **Remove all members** (standard): SCIM 2.0 `{"op":"remove","path":"members"}` or SCIM 1.1
   `{"meta":{"attributes":["members"]}}`. Both give `members: ''` internally; the gateway then reads the group
   (`getGroups` `id eq`, which must return `members`) and sends one `{ value, operation: 'delete' }` per
-  current member. Other group attributes are not touched. The plugin never receives `members: ''`.
+  current member (or `{ members: [] }` if the group was already empty—treat `[]` as a no-op). Other
+  group attributes are not touched. The plugin never receives `members: ''`.
 - **PUT** with `members: []` (and PATCH replace `members` with `[]`) empties the group through the PUT
   logic, which also sends one delete per current member.
 - The gateway also calls `modifyGroup` for user-centric changes: user create with `groups`, PATCH/PUT

@@ -25,6 +25,7 @@
 | `GET /Users/<id>` gives 404 for an existing user | `getUsers` `id eq` branch missing/wrong, returns several objects, or throws (any error there becomes 404) | Return exactly one object for `id eq` |
 | PUT / PATCH fails or returns stale data | Same `id eq` problem; or `id` returned by getUsers differs from the id the endpoint expects | Use the endpoint's stable id as SCIM `id` |
 | `POST /Groups` with members fails "does not reference the id of an existing user" | `getUsers` `id eq` cannot find the member | Fix the unique lookup |
+| Valid filters (`userName eq`, `displayName eq`, `members.value eq`) fail with `invalidFilter` | Checked `if (getObj.rawFilter)` before `if (getObj.operator)` (simple filters set both) | Check `if (getObj.operator)` first, then `else if (getObj.rawFilter)` |
 | Users have no `groups`, or listing users is slow | `getGroups` `members.value eq` missing, or one `getGroups` call per user | Implement the branch; or return `groups` (or `[]`) on users |
 | A user has groups it is not member of | `members.value eq` branch ignores the filter and returns all groups | Filter by member |
 | `modifyUser` receives `emails` as an object | Default `skipTypeConvert = false` (type-keyed) | Read `attrObj.emails.work.value`, or set `scim.skipTypeConvert: true` |

@@ -32,9 +32,10 @@ Reference docs:
    come from an internal call, not the handler named by the request (e.g. a PATCH failing in `getUsers` `id eq`,
    a user delete failing in `modifyGroup`).
 6. **Match the symptom** in [troubleshooting.md](../../../docs/agents/troubleshooting.md). Most common causes: missing mandatory
-   `getUsers`/`getGroups` branches, unique lookups returning 0 or several objects, type-keyed `emails` handled
-   as an array, `modifyUser` failing on `{}`, `modifyGroup` ignoring `operation: 'delete'`, swallowed endpoint errors,
-   `ctx` not passed on, `baseEntity` ignored.
+   `getUsers`/`getGroups` branches, checking `getObj.rawFilter` before `getObj.operator` (rejecting valid simple filters),
+   unique lookups returning 0 or several objects, type-keyed `emails` handled as an array, `modifyUser` failing on `{}`,
+   `modifyGroup` ignoring `operation: 'delete'`, unmapped `getObj.attribute` in `endpointMapper` plugins,
+   swallowed endpoint errors, `ctx` not passed on, `baseEntity` ignored.
 7. **Compare with plugin-loki** (port 8880) for the same request to see the correct gateway behavior.
 8. **Fix in the plugin**, never in `lib/scimgateway.ts` or other core files. If the core is wrong, stop and
    report it with the reproduction. Re-run the reproduction and the smoke test; restore any example config

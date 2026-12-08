@@ -38,8 +38,9 @@ header comment, and tell the user.
 | The endpoint is... | Start from | Notes |
 | ------------------ | ---------- | ----- |
 | A REST/JSON API with its own data model | [plugin-template.ts](plugin-template.ts) | Runnable REST skeleton with every mandatory branch; adapt paths and mapping functions |
-| A REST API whose attributes differ from SCIM mainly by name/value | `lib/plugin-generic.ts` | Config-driven via `endpoint.map` ([endpoint-mapper.md](endpoint-mapper.md)). Its `getUsers`/`getGroups` paths and `modifyGroup` are written for a SCIM target and must be adapted |
-| Microsoft Graph / OData style API | `lib/plugin-entra-id.ts` | OAuth, OData paging via `ctx.paging`, roles, entitlements |
+| A REST API whose attributes differ from SCIM mainly by name/value | `lib/plugin-generic.ts` | Config-driven via `endpoint.map` ([endpoint-mapper.md](endpoint-mapper.md)). Its `getUsers`/`getGroups` paths and `modifyGroup` are written for a SCIM target (`plugin-loki`) and must be adapted for non-SCIM APIs or renamed filter attributes |
+| A SCIM 1.1/2.0 backend (e.g. `plugin-loki`) with attribute renaming or allowlisting | [plugin-template.ts](plugin-template.ts) or `lib/plugin-generic.ts` | For pass-through proxying with **no** attribute/value changes, set `scimgateway.chainingBaseUrl` in config instead of writing a plugin. When transforming attributes against a SCIM backend, see [SCIM backend checklist](#scim-backend-checklist) below |
+| Microsoft Graph / OData style API | `lib/plugin-entra-id.ts` | OAuth, OData index + cursor paging via `ctx.paging`, roles, entitlements |
 | A SQL database | `lib/plugin-mssql.ts` (needs `tedious`), `lib/plugin-saphana.ts` (needs `hdb`, no groups) | Use parameterized queries instead of the string-built SQL in these examples, and do not swallow query errors as plugin-mssql does (see [troubleshooting.md](troubleshooting.md)) |
 | LDAP / Active Directory | `lib/plugin-ldap.ts` | Pre-configured for AD; config-driven via `endpoint.map` |
 | SOAP | `lib/plugin-soap.ts` (needs `soap`) | Example WSDLs in `config/wsdls/` |
@@ -47,6 +48,15 @@ header comment, and tell the user.
 | Not SCIM at all: expose an arbitrary REST API through the gateway | `lib/plugin-api.ts` | Implements `getApi`/`postApi`/... instead of user/group handlers |
 
 `lib/plugin-loki.ts` is the most complete reference for correct SCIM semantics.
+
+### SCIM backend checklist
+
+When your endpoint is another SCIM Gateway (such as `plugin-loki` on port 8880) or a SCIM 2.0 server and you need attribute renaming, schema shaping, or `valueMap` allowlisting (rather than transparent proxying via `scimgateway.chainingBaseUrl`):
+
+- **Filter & attributes**: map both `attributes` and `getObj.attribute` outbound (e.g., `'Firstname'` → `'name.givenName'`), URL-encode filter values and `id`s (`encodeURIComponent`), and forward `startIndex`/`count`. Check `if (getObj.operator)` before `else if (getObj.rawFilter)` ([plugin-api-reference.md](plugin-api-reference.md#getobj)).
+- **404 & 409**: catch HTTP 404 on `/Users/<id>` and `/Groups/<id>` unique lookups and return empty `Resources` (`totalResults: 0`); let 409 on `POST` propagate through `throw new Error(...)`.
+- **`modifyUser`**: for a SCIM 2.0 backend, wrap the mapped outbound object in `{ schemas: ['urn:ietf:params:scim:api:messages:2.0:PatchOp'], Operations: [{ op: 'replace', value: mappedObj }] }` (or emit `{ op: 'remove', path }` for cleared `''` attributes if the backend is a non-gateway SCIM 2.0 server that does not treat `''` as clear).
+- **`modifyGroup`**: build `{ schemas: ['urn:ietf:params:scim:api:messages:2.0:PatchOp'], Operations }` with `{ op: 'add', path: 'members', value: [...] }` for added members, `{ op: 'remove', path: 'members', value: [...] }` (or `members[value eq "..."]`) for removed members, and `{ op: 'replace', path: 'displayName', value: attrObj.displayName }` if `displayName` changed. Note that `plugin-generic.ts` only handles `members` in `modifyGroup` and skips mapping `getObj.attribute`.
 
 ## 3. Scaffold
 
@@ -94,8 +104,10 @@ Build and test each step against the running plugin before the next one.
 
 1. **`getGroups` stub** returning `{ Resources: [], totalResults: 0 }`, and `groups: []` on users,
    so group logic does not get in the way.
-2. **`getUsers`**: no filter (all users, paged) and unique `eq` lookups on `id`, `userName`,
-   `externalId`. Return `{ Resources, totalResults }`; users need `id` and `userName`.
+2. **`getUsers`**: no filter (all users, paged — implementing `startIndex`/`count` also gives RFC 9865
+   cursor pagination automatically; see [plugin-api-reference.md](plugin-api-reference.md#pagination))
+   and unique `eq` lookups on `id`, `userName`, `externalId`. Return `{ Resources, totalResults }`;
+   users need `id` and `userName`.
 3. **`createUser`**: map SCIM to endpoint, return `{ id }`. Map duplicates to 409.
 4. **`deleteUser`**.
 5. **`modifyUser`**: handle only the attributes present in `attrObj`; `''` means clear. Handle
@@ -147,7 +159,7 @@ Then spot-check with curl and read the debug log (`logs/plugin-acme.log`, or
 - [ ] Unknown `baseEntity` is rejected.
 - [ ] `ctx` is passed to every endpoint call.
 - [ ] No secrets in code; config uses `process.env.*` or encrypted values.
-- [ ] `bun run lint` is clean for the new files.
+- [ ] `bun run lint` (in the scimgateway repo) or single-file type-check/lint is clean for the new files ([testing.md](testing.md#5-type-check-and-lint)).
 - [ ] Header comment of the plugin lists the supported attributes and any decisions/assumptions.
 
 ## 9. Common mistakes

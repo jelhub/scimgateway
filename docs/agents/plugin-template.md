@@ -21,7 +21,9 @@ cp docs/agents/plugin-template.json config/plugin-acme.json
 ```
 
 Copy both before the first start (starting encrypts secrets in the JSON, and the encryption is tied to
-the file name). Then:
+the file name). `plugin-template.json` ships with cleartext `gwadmin` / `password` defaults so the
+smoke test works out of the box; switch to `"process.env.*"` references before committing or
+deploying ([configuration.md](configuration.md)). Then:
 
 1. Set `scimgateway.port` and `endpoint.entity.undefined.connection` (base URL, auth) in the JSON.
 2. Replace the endpoint API described in the header comment with the real one: request paths in each

@@ -36,15 +36,41 @@ often clearer.
 }
 ```
 
-- **Key** = endpoint attribute name (may contain dots for nested endpoint objects, e.g. `employeeOrgData.costCenter`).
-- **`mapTo`** = SCIM attribute path. Comma-separated for several SCIM attributes from one endpoint value (`"id,userName"`).
+- **Key** = endpoint attribute path (what the target system uses; may contain dots for nested objects, e.g. `employeeOrgData.costCenter`, or `name.givenName` when the backend itself is SCIM such as `plugin-loki`).
+- **`mapTo`** = SCIM attribute path exposed by **this plugin** to its clients. Comma-separated for several SCIM attributes from one endpoint value (`"id,userName"`).
+
+Example when the backend is another SCIM endpoint (e.g. `plugin-loki`) and this plugin exposes custom attribute names:
+
+```json
+"user": {
+  "id":              { "mapTo": "id",        "type": "string" },
+  "userName":        { "mapTo": "userName",  "type": "string" },
+  "name.givenName":  { "mapTo": "Firstname", "type": "string" },
+  "name.familyName": { "mapTo": "Lastname",  "type": "string" },
+  "title":           { "mapTo": "title",     "type": "string" }
+}
+```
 - Typed multivalues are addressed by type: `emails.work.value`, `addresses.work.postalCode`. This matches the
   type-keyed `userObj`/`attrObj` the gateway delivers (default `skipTypeConvert = false`).
-- **`type`**: `string`, `boolean`, `integer`, `array`, `complexObject`, `complexArray`.
+- **`type`**: describes the **endpoint's** attribute type: `string`, `boolean`, `integer`, `array`, `complexObject`, `complexArray`.
+  - `string`: scalar string.
+  - `boolean`: outbound, `"true"`/`"false"` strings become booleans; inbound, booleans stay booleans.
+  - `integer`: metadata only in `endpointMapper` (it does **not** cast numbers or bitmasks—inbound numbers become strings, and `/Schemas` emits `"type": "string"` unless overridden in `schema`). Plugins convert special integers in code before/after mapping (e.g. `plugin-ldap.ts` translates AD's `userAccountControl` integer bitmask ↔ SCIM boolean `active`).
+  - `array`: outbound, both a comma-separated SCIM string (`"a,b"` → `["a", "b"]`; `""` → `[]`) and a SCIM array (`["a", "b"]`, or `[{ value }]` when `mapTo` ends in `.value`) produce an endpoint array; inbound, scalar endpoint values are wrapped in an array, and `mapTo` ending in `.value` yields `[{ value }]` objects.
   - `complexObject` / `complexArray`: the whole SCIM attribute is copied as-is (one-to-one), e.g. `name`, `emails`, `members`.
-  - `array`: outbound, a comma-separated string becomes an array; inbound, values are wrapped in an array.
-    `mapTo` ending in `.value` (e.g. `groups.value`) yields `[{ value }]` objects.
-  - `typeInbound: "string"` with `type: "array"`: inbound, the array is joined into one comma-separated string.
+- **`typeInbound`** (`"string"`, used with `type: "array"`): makes the **`inbound`** (`endpoint → SCIM`, `mapTo`) result a **comma-separated string** (`"a,b"`, or leaves a scalar string unwrapped) instead of an array, while **`outbound`** (`SCIM → endpoint`, map key) still outputs an **array** (`["a", "b"]`) from either a SCIM array or a comma-separated string (used e.g. in `config/plugin-entra-id.json` for `businessPhones` → `businessPhone`, and in `plugin-ldap.ts` for multi-valued LDAP `url` → `locale`). Optional `typeOutboundReverse: true` reverses the element order when joining the inbound comma-separated string (e.g. AD vs OpenLDAP).
+
+```json
+"url": {
+  "mapTo": "locale",
+  "type": "array",
+  "typeInbound": "string"
+},
+"userAccountControl": {
+  "mapTo": "active",
+  "type": "integer"
+}
+```
 - **`valueMap`**: `{ "<endpoint value>": "<SCIM value>" }`, see below.
 - **`schema`**: overrides for the generated SCIM schema attribute, see below. Ignored by the mapping itself.
 
@@ -67,6 +93,8 @@ Signature: `endpointMapper(direction, parseObj, mapObj, mapOverride?)` → `[res
 | Outbound: SCIM attributes without a mapping are **dropped**, and `err` lists them (`endpointMapper - no valid map for: title,roles.value`). Unmapped types of typed multivalues (e.g. `emails.home` when only `emails.work.value` is mapped) are dropped silently | Decide per call whether `err` should fail the request (strict) or be ignored (lenient). Ignoring it silently loses data the IdP sends |
 | Outbound: cleared values stay `''`; a deleted typed element (`operation: 'delete'`) maps to `''` | Translate `''` to whatever "clear" means for the endpoint (often `null`) |
 | Outbound: `boolean` strings `"true"/"false"` become booleans | |
+| Outbound: dotted endpoint keys (`"name.givenName": { "mapTo": "Firstname" }`) produce nested objects (`{ name: { givenName } }`) | Ready for JSON `POST`/`PATCH` bodies |
+| Outbound strings (`getObj.attribute`, `attributes`): leaf names (`"Firstname"` → `"name.givenName"`) map directly; requesting a parent (`"name"`) when only sub-attributes are mapped returns only the **first** matching key; `"emails.value"` with only `"emails.work.value"` mapped returns an error | Map `getObj.attribute` explicitly for filters when renaming attributes; use `complexObject`/`complexArray` if parent/generic `.value` paths must map |
 | Inbound: endpoint attributes without a mapping are dropped | Map everything the client should see |
 | Inbound: values become **strings** (numbers too), except booleans and arrays; `null` values are removed | An `integer` endpoint value arrives as `"42"` |
 | Inbound: `id` is **URL-encoded** (`a/b` → `a%2Fb`), also `members[].value` / `groups[].value` | The gateway decodes ids from URLs, so modify/delete receive the original id |
@@ -105,9 +133,14 @@ const [scimUser] = scimgateway.endpointMapper('inbound', obj, config.map.user, c
 When `endpoint.map` exists, the default User/Group attribute lists are skipped and `GET /Schemas` is
 built from the map:
 
-- One attribute per `mapTo` (each name of a comma-separated `mapTo`, except `id`). Attributes that exist in
+- One attribute per `mapTo` (each name of a comma-separated `mapTo`, except `id`; when `userName`
+  is in a comma-separated `mapTo` such as `"userName,externalId"`, `userName` keeps the entry's
+  `description`/`schema` while sibling names get an empty description). Attributes that exist in
   the standard SCIM schema reuse its definition (and its AI-friendly description); others are created as
-  `string` (or `boolean`), with `complex` for `complexObject`/`complexArray`. `userName` is marked required.
+  `string` (or `boolean`), with `complex` for `complexObject`/`complexArray` (note: non-standard
+  top-level `complexArray` entries generate `multiValued: false` unless defined via dotted sub-paths
+  such as `"myAttr.value"`, and `type: "array"` with `typeInbound: "string"` still marks
+  `multiValued: true` unless overridden in `schema`). `userName` is marked required.
 - `emails.work.value` style mappings create a complex multivalue attribute with a `type` sub-attribute whose
   `canonicalValues` list the mapped types.
 - With `endpoint.map.user` present, the enterprise extension schema is no longer published.
@@ -142,7 +175,7 @@ gateway's `lib/` into your plugin's directory and editing it ([schema.md](schema
 
 ## Gotchas
 
-- `plugin-generic`'s request paths and `modifyGroup` are written for a SCIM target; adapt them.
+- `plugin-generic`'s request paths and `modifyGroup` are written for a SCIM target (`plugin-loki`), and it does **not** map `getObj.attribute` on filters. If you rename attributes against a SCIM backend, map `getObj.attribute` with `endpointMapper('outbound', getObj.attribute, config.map.user)` before building the query string (and handle any mapping error as `invalidFilter` or drop/reject unmapped filter attributes).
 - `roles` must be mapped as `roles.value` (array) or `complexArray`; a delete operation on roles is
   rejected by the mapper.
 - Remove mappings whose endpoint preconditions are not met (e.g. Entra ID `signInActivity` needs P1/P2).

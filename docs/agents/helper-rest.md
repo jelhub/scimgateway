@@ -114,23 +114,35 @@ decides. Always pass `ctx`; for nested calls where you need your own ctx object,
 
 ## OData paging
 
-For APIs that return `@odata.nextLink` (Microsoft Graph), let HelperRest map SCIM `startIndex` onto
-next links:
+For APIs that return `@odata.nextLink` (such as Microsoft Graph), `HelperRest` handles **both**
+index-based paging (`startIndex`/`count`) and cursor-based pagination (RFC 9865, `cursor`) when you
+attach `{ startIndex, cursor }` to `ctx.paging`:
 
 ```ts
-let paging = { startIndex: getObj.startIndex, cursor: getObj.cursor }
+const paging = { startIndex: getObj.startIndex, cursor: getObj.cursor }
 if (!ctx) ctx = { paging }
 else ctx.paging = paging
+
 const res = await helper.doRequest(baseEntity, 'GET', '/users?$top=100&$count=true', null, ctx,
   { headers: { ConsistencyLevel: 'eventual' } })
-// after the call: ctx.paging.totalResults, ctx.paging.nextLink, ctx.paging.nextCursor, possibly ctx.paging.startIndex
-const ret: any = { Resources: res.body.value.map(toScim), totalResults: ctx.paging.totalResults }
+
+// After the call, HelperRest populates ctx.paging:
+// - ctx.paging.nextLink: relative/full @odata.nextLink (if more pages exist)
+// - ctx.paging.nextCursor: opaque token (in cursor mode) or null on the last page
+// - ctx.paging.totalResults: from @odata.count / cache (undefined on a single-page response)
+const items = res.body.value ?? []
+const ret: any = {
+  Resources: items.map(toScim),
+  totalResults: ctx.paging.totalResults ?? (getObj.startIndex ? getObj.startIndex - 1 + items.length : items.length),
+}
 if (getObj.cursor !== undefined) ret.nextCursor = ctx.paging.nextCursor ?? null
 if (getObj.startIndex !== ctx.paging.startIndex) ret.startIndex = ctx.paging.startIndex
 ```
 
-Pages must be requested in sequence (next links are cached for 5 minutes per start index); a random
-`startIndex` fails with "Strict sequencing is required". See `getUsers` in `lib/plugin-entra-id.ts`.
+- **Index mode** (`getObj.cursor === undefined`): `HelperRest` caches each `@odata.nextLink` keyed by the next `startIndex` (for 5 minutes). Pages must be requested sequentially; an out-of-order `startIndex` throws `"Strict sequencing is required"`.
+- **Cursor mode** (`getObj.cursor !== undefined`): On the first page (`getObj.cursor === null`), `HelperRest` requests the initial URL and, if `@odata.nextLink` is returned, generates a random `ctx.paging.nextCursor` cached to that `@odata.nextLink` (5-minute TTL, matching `ServiceProviderConfig.pagination.cursorTimeout`). On subsequent calls (`getObj.cursor` is that token), `HelperRest` fetches the cached `@odata.nextLink` directly, or sets `ctx.paging.nextCursor = null` when no `@odata.nextLink` remains.
+- **Invalid/expired cursors**: If a cursor is unknown or expired, `HelperRest` throws an `Error` with `err.name = 'invalidCursor'`. Copy `newErr.name = err.name` when wrapping errors so the SCIM client receives `scimType: "invalidCursor"`.
+- **Single-page responses**: When page 1 has no `@odata.nextLink`, `HelperRest` leaves `ctx.paging.totalResults` `undefined`, so fall back to `startIndex - 1 + items.length` as shown above (see `getUsers` and `getGroups` in `lib/plugin-entra-id.ts`, which implement both index and cursor OData paging).
 
 ## Other members
 

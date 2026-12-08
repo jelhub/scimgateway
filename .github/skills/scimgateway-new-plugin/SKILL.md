@@ -37,7 +37,8 @@ Reference docs (read before writing code, do not rely on memory):
    `getGroups` stub + `groups: []` on users → `getUsers` (no filter, `id`/`userName`/`externalId` eq) →
    `createUser` → `deleteUser` → `modifyUser` → real `getGroups` (incl. `members.value eq`) →
    `createGroup`/`deleteGroup`/`modifyGroup`. Keep the mandatory initialization block, honor
-   `baseEntity`, pass `ctx` to every endpoint call, throw plain `Error`s.
+   `baseEntity`, pass `ctx` to every endpoint call, throw plain `Error`s, and always check
+   `if (getObj.operator)` before `else if (getObj.rawFilter)` (simple filters set `rawFilter` too).
 5. **Attributes and schema**: keep `id` + `userName` (+ `displayName` for groups); use SCIM core names
    where IdPs expect them and endpoint names for the rest. If custom attributes are exposed, publish them
    (use the `scimgateway-schema` skill or [schema.md](../../../docs/agents/schema.md)).
@@ -46,7 +47,9 @@ Reference docs (read before writing code, do not rely on memory):
    ```sh
    bun docs/agents/scim-smoke-test.ts --url http://localhost:<port> --write --groups
    ```
-   Fix every `FAIL`; review every `WARN`. Then run the linter (`bun run lint` in the scimgateway repository).
+   Fix every `FAIL`; review every `WARN`. Then run type-check/lint for your plugin file per
+   [testing.md](../../../docs/agents/testing.md#5-type-check-and-lint) (`bunx eslint --config eslint.config.js lib/plugin-<name>.ts`
+   in the scimgateway repository, or filter `tsc --noEmit` to `lib/plugin-<name>.ts` in installed-package projects).
 7. **Hand over**: walk the definition-of-done checklist in section 8 of
    [building-a-plugin.md](../../../docs/agents/building-a-plugin.md), stop the processes you started, and tell the user which
    attributes are supported, what was assumed, and how to start it (`import './lib/plugin-<name>.ts'` in `index.ts`).

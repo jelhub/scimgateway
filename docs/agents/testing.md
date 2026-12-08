@@ -47,6 +47,7 @@ plugin started from a temporary directory, and the smoke test run against it.
 ```sh
 U=http://localhost:8889; A='-u gwadmin:password -H Content-Type:application/scim+json'
 curl $A "$U/Users?startIndex=1&count=10"
+curl $A "$U/Users?cursor&count=10"
 curl $A "$U/Users/<id>"
 curl $A -G "$U/Users" --data-urlencode 'filter=userName eq "jdoe"'
 curl $A -G "$U/Groups" --data-urlencode 'filter=members.value eq "<user id>"'
@@ -69,6 +70,15 @@ For a regression suite, copy `test/lib/plugin-loki_test.ts` to `test/lib/plugin-
 it imports the plugin (which starts it in-process), then calls it with `fetch`. Change the import,
 `baseUrl`/port and the expected data, add it to `test/index.ts`, and run `bun test ./test/index.ts`.
 In an installed-package project, keep the test in your own `test/` folder and run it with `bun test <file>`.
+
+## 5. Type-check and lint
+
+- **In the scimgateway repository**:
+  - Lint only your new plugin: `bunx eslint --config eslint.config.js lib/plugin-acme.ts` (or `bun run lint` for the whole repo).
+  - Type-check: `bunx tsc --noEmit`. Note that `lib/plugin-saphana.ts` and `lib/plugin-soap.ts` report missing module errors unless optional `hdb` / `soap` packages are installed; filter output to your plugin (`bunx tsc --noEmit | grep plugin-acme`) to verify zero errors in your code.
+- **In an installed-package project** (`bun install scimgateway`):
+  - `bun run lint` and `eslint.config.js` are only present in the scimgateway repository, not copied into consumer projects.
+  - Because `node_modules/scimgateway/package.json` points to `.ts` sources (`lib/scimgateway.ts`), `tsc --noEmit` also checks files inside `node_modules/scimgateway/` (`--skipLibCheck` only skips `.d.ts` files). If you run `tsc --noEmit` in a consumer project, filter its output to `lib/plugin-acme.ts`, or rely on running `bun lib/plugin-acme.ts` plus the smoke test above.
 
 ## Housekeeping
 

@@ -34,8 +34,9 @@ Reference docs:
    create, endpoint restrictions. Add `x-agent-schema` (JSON-schema style `type`/`format`/`pattern`/`enum`)
    where an AI/MCP client must produce valid values.
 4. **Align the plugin code**: `getUsers` returns the published names and shapes; `createUser`/`modifyUser`
-   read them (type-keyed for typed multivalues). With `endpointMapper`, check its `err` for unmapped
-   attributes instead of silently dropping data.
+   read them (type-keyed for typed multivalues). With `endpointMapper`, remember keys are **endpoint**
+   attribute paths (even when the backend is another SCIM server, e.g. `"name.givenName": { "mapTo": "Firstname" }`),
+   map `getObj.attribute` outbound on filters too, and check its `err` for unmapped attributes instead of silently dropping data.
 5. **Verify** after restarting the plugin:
    ```sh
    curl -s -u <user>:<password> http://localhost:<port>/Schemas
