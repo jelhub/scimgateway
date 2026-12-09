@@ -1,6 +1,6 @@
 # SCIM Gateway
 
-[![build](https://img.shields.io/github/actions/workflow/status/jelhub/scimgateway/test-release.yml?event=release&label=Build%20Status&style=flat-square)](https://github.com/jelhub/scimgateway/actions/workflows/test-release.yml?query=event%3Arelease)
+[![build](https://img.shields.io/github/actions/workflow/status/jelhub/scimgateway/test-release.yml?event=release&label=build&style=flat-square)](https://github.com/jelhub/scimgateway/actions/workflows/test-release.yml?query=event%3Arelease)
 [![npm Version](https://img.shields.io/npm/v/scimgateway.svg?style=flat-square&label=latest)](https://www.npmjs.com/package/scimgateway)
 [![npm Downloads](https://img.shields.io/npm/dm/scimgateway.svg?style=flat-square)](https://www.npmjs.com/package/scimgateway)
 [![GitHub forks](https://img.shields.io/github/forks/jelhub/scimgateway.svg?style=social&label=Fork)](https://github.com/jelhub/scimgateway)
