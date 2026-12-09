@@ -533,8 +533,7 @@ export class HelperRest {
           if (connectionObj.auth?.options?.azureTenantId) {
             if (connectionObj.auth.options?.tls?.cert
               && connectionObj.auth.options?.tls?.key
-              && connectionObj.auth.options.clientId
-            ) connectionObj.auth.type = 'oauthJwtBearer'
+              && connectionObj.auth.options.clientId) connectionObj.auth.type = 'oauthJwtBearer'
           } else if (connectionObj.auth?.options?.serviceAccountKeyFile) {
             connectionObj.auth.type = 'oauthJwtBearer'
           }

@@ -1572,11 +1572,22 @@ const base64GuidToDashedGuid = (base64Guid: string) => {
   // Data1, Data2, and Data3 are stored in AD's objectGUID in big-endian/raw order,
   // but must be swapped to display in the little-endian GUID string format.
   const reordered = Buffer.from([
-    buffer[3], buffer[2], buffer[1], buffer[0], // Data1 (4 bytes reversed)
-    buffer[5], buffer[4], // Data2 (2 bytes reversed)
-    buffer[7], buffer[6], // Data3 (2 bytes reversed)
-    buffer[8], buffer[9], buffer[10], buffer[11],
-    buffer[12], buffer[13], buffer[14], buffer[15], // Data4 (8 bytes remain in place)
+    buffer[3],
+    buffer[2],
+    buffer[1],
+    buffer[0], // Data1 (4 bytes reversed)
+    buffer[5],
+    buffer[4], // Data2 (2 bytes reversed)
+    buffer[7],
+    buffer[6], // Data3 (2 bytes reversed)
+    buffer[8],
+    buffer[9],
+    buffer[10],
+    buffer[11],
+    buffer[12],
+    buffer[13],
+    buffer[14],
+    buffer[15], // Data4 (8 bytes remain in place)
   ])
 
   const hex = reordered.toString('hex')

@@ -760,8 +760,7 @@ export class TimerMapCache {
     if (!item) return ''
     this.itemCache.set(item, setTimeout(() => {
       this.itemCache.delete(item)
-    },
-    this.itemTimeout))
+    }, this.itemTimeout))
     return item
   }
 

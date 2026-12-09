@@ -1571,7 +1571,6 @@ export class ScimGateway {
         count: undefined,
         cursor: undefined,
       }
-      let useCursor = false
       let isAndFilter = false
       let isOrFilter = false
       if (getObj.rawFilter) {
@@ -1861,8 +1860,7 @@ export class ScimGateway {
                 res = { Resources: Array.from(new Map(chunkRes.filter(item => intersectionIds.has(item.id)).map(item => [item.id, item])).values()) }
               } else if (isOrFilter) {
                 const uniqueResources = Array.from(new Map(chunkRes.map(item =>
-                  [item.id, item])).values(),
-                )
+                  [item.id, item])).values())
                 res = { Resources: uniqueResources }
               }
             }
@@ -4019,7 +4017,8 @@ export class ScimGateway {
               },
               async (req: IncomingMessage, res: ServerResponse) => {
                 doFetchApi(req, res)
-              })
+              },
+            )
             server.listen() // 'sb-hc-action': 'listen'
 
             server.on('error', (err: any) => {
@@ -4083,16 +4082,14 @@ export class ScimGateway {
               key: tls.key,
               cert: tls.cert,
               ca: tls.ca,
-            },
-            async (req, res) => {
+            }, async (req, res) => {
               doFetchApi(req, res)
             })
           } else if (tls.pfx) {
             server = httpsCreateServer({
               pfx: tls.pfx,
               passphrase: tls.passphrase,
-            },
-            async (req, res) => {
+            }, async (req, res) => {
               doFetchApi(req, res)
             })
           } else {

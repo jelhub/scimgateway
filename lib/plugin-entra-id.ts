@@ -1334,7 +1334,10 @@ scimgateway.getEntitlements = async (baseEntity, getObj, attributes, ctx) => {
         typeInfo.derivedIncludes = licenseMapping[skuPartNumber].derivedIncludes
       }
       result.push({
-        type: 'license', id: response.body.value[i].skuId, displayName, typeInfo,
+        type: 'license',
+        id: response.body.value[i].skuId,
+        displayName,
+        typeInfo,
       })
     }
     return result
@@ -1361,7 +1364,10 @@ scimgateway.getEntitlements = async (baseEntity, getObj, attributes, ctx) => {
         })
       }
       result.push({
-        type: 'access-package', id: response.body.value[i].id, displayName: response.body.value[i].displayName, typeInfo,
+        type: 'access-package',
+        id: response.body.value[i].id,
+        displayName: response.body.value[i].displayName,
+        typeInfo,
       })
     }
     return result
@@ -1448,7 +1454,9 @@ scimgateway.getRoles = async (baseEntity, getObj, attributes, ctx) => {
       const displayName = response.body.value[i].displayName
       const type = response.body.value[i].isBuiltIn ? 'BuiltIn' : 'Custom'
       ret.Resources.push({
-        type, id, displayName,
+        type,
+        id,
+        displayName,
 
       })
     }
@@ -1621,7 +1629,9 @@ const getUsersByAccessPackage = async (baseEntity: string, getObj: Record<string
         if (!ap || !ap.id || !ap.displayName) continue
         if (!result[el.target.id]) result[el.target.id] = { id: el.target.id, displayName: el.target.displayName, entitlements: [] }
         result[el.target.id].entitlements.push({
-          type: 'access-package', value: ap.id, display: ap.displayName,
+          type: 'access-package',
+          value: ap.id,
+          display: ap.displayName,
         })
       }
       const itemsPerPage = res.body.value.length
