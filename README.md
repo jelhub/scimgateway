@@ -188,9 +188,12 @@ curl -u gwadmin:password -G http://localhost:8880/Groups --data-urlencode 'filte
 ```
 
 The same URLs can be opened in a browser, which will prompt for credentials, for example:
-- http://localhost:8880/Users/id-of-john.smith
-- http://localhost:8880/Users?filter=userName eq "john.smith"
-- http://localhost:8880/Groups?filter=members.value eq "id-of-john.smith"&attributes=id,displayName
+
+```sh
+http://localhost:8880/Users/id-of-john.smith
+http://localhost:8880/Users?filter=userName eq "john.smith"
+http://localhost:8880/Groups?filter=members.value eq "id-of-john.smith"&attributes=id,displayName
+```
 
 Open `http://localhost:8880/logger` in a browser to watch the log in real time.
 
