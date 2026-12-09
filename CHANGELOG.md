@@ -1,5 +1,42 @@
 # Change Log
 
+### v6.3.2
+**[Improved]**
+
+**Using an AI Coding Agent**
+
+SCIM Gateway ships guidance that lets an AI coding agent (GitHub Copilot, Claude Code, OpenAI Codex, Cursor, ...) build, test and debug a plugin for your endpoint:
+
+| File / folder | Content |
+|---|---|
+| `AGENTS.md` | Entry point: what the project is, rules for agents, which doc to read for which task |
+| `docs/agents/` | Plugin recipe, handler contracts, request flow, HelperRest, schema, configuration, troubleshooting, a plugin template and a SCIM smoke-test script |
+| Agent Skills | Type `/` in agent chat to list and start available skills: `/scimgateway-new-plugin`, `/scimgateway-debug-plugin`, `/scimgateway-schema` (step-by-step procedures) |
+
+After `bun install scimgateway`, the `postinstall` script copies these into your project:
+
+- `AGENTS.md` (only if missing) and `CLAUDE.md` containing `@AGENTS.md` (only if missing). If your project already has its own `CLAUDE.md`, add the line `@AGENTS.md` to it
+- `docs/agents/` (updated on every install)
+- the skills to `.github/skills/` (GitHub Copilot), `.claude/skills/` (Claude Code) and `.agents/skills/` (OpenAI Codex), updated on every install
+
+Most agents read `AGENTS.md` (Claude Code: `CLAUDE.md`) and discover the skills automatically when you open the project folder; no further configuration is needed. If your agent does not, tell it to read `AGENTS.md` first. Skills can also be started explicitly, e.g. `/scimgateway-new-plugin` in GitHub Copilot or Claude Code.
+
+**Example prompts:**
+
+```text
+Build a SCIM Gateway plugin for our HR REST API. API docs: https://hr.example.com/api/docs
+Users only, no groups. Authentication is an API key in the X-API-Key header.
+
+My plugin-acme returns 404 when Entra ID provisions users. Find out why and fix it.
+
+Publish our custom attributes badgeNumber and costCenter in the SCIM schema for plugin-acme.
+```
+
+The agent will first ask about your endpoint (API docs, authentication, user id, attributes, groups), then build `lib/plugin-<name>.ts` + `config/plugin-<name>.json` and verify it with the smoke test.
+
+Note: `docs/agents/`, the skills and the example `lib/plugin-*.ts` files are overwritten on every install. Keep your own plugins under your own prefix (e.g. `plugin-acme`).
+
+
 ### v6.3.1
 **[Improved]**
 - Add AI-friendly descriptions to the default SCIM v1.1 and v2.0 schemas

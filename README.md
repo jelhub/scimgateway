@@ -187,7 +187,12 @@ curl -u gwadmin:password -G http://localhost:8880/Users --data-urlencode 'filter
 curl -u gwadmin:password -G http://localhost:8880/Groups --data-urlencode 'filter=members.value eq "id-of-john.smith"' --data-urlencode 'attributes=id,displayName'
 ```
 
-The same URLs work in a browser, which asks for the credentials. Open `http://localhost:8880/logger` in a browser to watch the log in real time.
+The same URLs can be opened in a browser, which will prompt for credentials, for example:
+- http://localhost:8880/Users/id-of-john.smith
+- http://localhost:8880/Users?filter=userName eq "john.smith"
+- http://localhost:8880/Groups?filter=members.value eq "id-of-john.smith"&attributes=id,displayName
+
+Open `http://localhost:8880/logger` in a browser to watch the log in real time.
 
 Press `Ctrl+C` to stop.
 
@@ -1058,7 +1063,7 @@ SCIM Gateway ships guidance that lets an AI coding agent (GitHub Copilot, Claude
 |---|---|
 | `AGENTS.md` | Entry point: what the project is, rules for agents, which doc to read for which task |
 | `docs/agents/` | Plugin recipe, handler contracts, request flow, HelperRest, schema, configuration, troubleshooting, a plugin template and a SCIM smoke-test script |
-| Agent Skills | `scimgateway-new-plugin`, `scimgateway-debug-plugin`, `scimgateway-schema` (step-by-step procedures) |
+| Agent Skills | Type `/` in agent chat to list and start available skills: `/scimgateway-new-plugin`, `/scimgateway-debug-plugin`, `/scimgateway-schema` (step-by-step procedures) |
 
 **Setup.** After `bun install scimgateway`, the `postinstall` script copies these into your project:
 

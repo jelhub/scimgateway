@@ -1,6 +1,6 @@
 {
   "name": "scimgateway",
-  "version": "6.3.1",
+  "version": "6.3.2",
   "type": "module",
   "description": "Using SCIM protocol as a gateway for user provisioning to other endpoints",
   "author": "Jarle Elshaug <jarle.elshaug@gmail.com> (https://elshaug.xyz)",
@@ -36,9 +36,9 @@
   },
   "dependencies": {
     "@ldapjs/asn1": "^2.0.0",
-    "@nats-io/jetstream": "^3.4.0",
-    "@nats-io/nats-core": "^3.4.0",
-    "@nats-io/transport-node": "^3.4.0",
+    "@nats-io/jetstream": "^3.5.0",
+    "@nats-io/nats-core": "^3.5.0",
+    "@nats-io/transport-node": "^3.5.0",
     "@types/ldapjs": "^3.0.6",
     "@types/lokijs": "^1.5.14",
     "@xmldom/xmldom": "^0.9.12",
@@ -48,30 +48,30 @@
     "https-proxy-agent": "^9.1.0",
     "hyco-https": "^1.4.5",
     "is-in-subnet": "^4.0.1",
-    "jose": "^6.2.12",
+    "jose": "^6.3.1",
     "ldapjs": "^3.0.7",
     "lokijs": "^1.5.12",
     "moment": "^2.31.0",
-    "mongodb": "^7.7.0",
+    "mongodb": "^7.10.0",
     "node-machine-id": "1.1.12",
-    "nodemailer": "^10.0.16",
-    "tsx": "^4.23.13",
+    "nodemailer": "^10.6.5",
+    "tsx": "^4.23.15",
     "valid-url": "^1.0.9",
-    "xml-crypto": "^6.3.3",
-    "xml-encryption": "^6.0.1",
+    "xml-crypto": "^6.4.0",
+    "xml-encryption": "^6.0.2",
     "xml-name-validator": "^5.0.0"
   },
   "peerDependencies": {
     "typescript": "^6.0.2"
   },
   "devDependencies": {
-    "@stylistic/eslint-plugin": "^5.10.0",
+    "@stylistic/eslint-plugin": "^6.1.0",
     "@types/bun": "latest",
     "@types/dot-object": "^2.1.6",
     "@types/node": "^26.2.0",
     "@types/nodemailer": "^8.0.1",
-    "@typescript-eslint/eslint-plugin": "^8.69.0",
-    "@typescript-eslint/parser": "^8.69.0",
-    "eslint": "^10.10.0"
+    "@typescript-eslint/eslint-plugin": "^8.75.0",
+    "@typescript-eslint/parser": "^8.75.0",
+    "eslint": "^10.16.0"
   }
 }
