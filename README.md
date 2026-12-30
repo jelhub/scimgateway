@@ -522,10 +522,10 @@ Files must be in `config/certs/` or use absolute paths. For multiple CAs: `"ca":
 **Generate a self-signed certificate:**
 
 ```sh
-openssl req -nodes -newkey rsa:2048 -x509 -sha256 -days 3650 \
+openssl req -nodes -newkey ec -pkeyopt ec_paramgen_curve:P-384 -x509 -sha384 -days 3650 \
   -keyout key.pem -out cert.pem \
   -subj "/O=My Company/OU=Application/CN=SCIM Gateway" \
-  -addext "subjectAltName=DNS:localhost,DNS:127.0.0.1,DNS:*.mycompany.com" \
+  -addext "subjectAltName=DNS:localhost,IP:127.0.0.1,DNS:*.mycompany.com" \
   -addext "extendedKeyUsage=serverAuth" \
   -addext "keyUsage=digitalSignature"
 ```
