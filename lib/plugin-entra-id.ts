@@ -552,10 +552,6 @@ scimgateway.createUser = async (baseEntity, userObj, ctx) => {
   const action = 'createUser'
   scimgateway.logDebug(baseEntity, `handling ${action} userObj=${JSON.stringify(userObj)} passThrough=${ctx ? 'true' : 'false'}`)
 
-  // roles and entitlements only supported for getUsers - readOnly 
-  if (userObj.roles) delete userObj.roles
-  if (userObj.entitlements) delete userObj.entitlements
-
   const addonObj: Record<string, any> = {}
   if (userObj.manager) {
     addonObj.manager = userObj.manager
@@ -565,8 +561,14 @@ scimgateway.createUser = async (baseEntity, userObj, ctx) => {
     addonObj.proxyAddresses = userObj.proxyAddresses
     delete userObj.proxyAddresses
   }
-  if (userObj.entitlements) {
-    delete userObj.entitlements // entitlements (licenses) not supported for create/modify - use groups for license management
+  if (userObj.roles) {
+    addonObj.roles = userObj.roles
+    delete userObj.roles
+  }
+  if (userObj.entitlements) { // access-package is supported for create user, license is read-only - use groups for license management
+    const ap = ((userObj.entitlements ?? []) as Array<Record<string, any>>).filter(e => e.type?.toLowerCase() === 'access-package')
+    if (ap.length > 0) addonObj.entitlements = ap
+    delete userObj.entitlements
   }
 
   const method = 'POST'
@@ -577,7 +579,8 @@ scimgateway.createUser = async (baseEntity, userObj, ctx) => {
     const res = await helper.doRequest(baseEntity, method, path, body, ctx)
     if (Object.keys(addonObj).length > 0) {
       const id = res?.body?.id || userObj.userName
-      await scimgateway.modifyUser(baseEntity, id, addonObj, ctx) // manager, proxyAddresses, servicePlan
+      if (addonObj.roles || addonObj.entitlements) await new Promise(resolve => setTimeout(resolve, 15000)) // Entra ID may have some internal user create latency
+      await scimgateway.modifyUser(baseEntity, id, addonObj, ctx)
     }
     return res?.body
   } catch (err: any) {
