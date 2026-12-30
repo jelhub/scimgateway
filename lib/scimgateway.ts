@@ -2113,6 +2113,7 @@ export class ScimGateway {
           utils.extendObj(res.Resources[0], jsonBody) // we might have endpoint like Entra ID that hasn’t caught up yet due to internal sync - ensure returned object reflects changes by doing a merge with patch payload (convertedScim) 
           jsonBody = res.Resources[0]
         }
+        if (!jsonBody.id && response?.id) jsonBody.id = response.id
         delete jsonBody.password
 
         const eTag = utils.getEtag(jsonBody)
