@@ -60,6 +60,7 @@ not load skills can read the `SKILL.md` files directly.
 | Config file, gateway auth, secrets, logging | [configuration.md](docs/agents/configuration.md) |
 | Starting skeleton (code + config) | [plugin-template.md](docs/agents/plugin-template.md) |
 | Testing a plugin (smoke test, curl, bun test) | [testing.md](docs/agents/testing.md) |
+| Hand-over report and human review before production | [reviewing-a-plugin.md](docs/agents/reviewing-a-plugin.md) |
 | An error, a wrong status code, unexpected behavior | [troubleshooting.md](docs/agents/troubleshooting.md) |
 | TLS, Docker, deployment, IdP setup | `README.md` |
 | What changed between versions | `CHANGELOG.md` |
@@ -137,7 +138,8 @@ Optional modules: `plugin-soap` needs `bun install soap`, `plugin-mssql` needs `
    Use `err.name` suffixes such as `#409` / `#404` for status codes.
 10. **Never commit real secrets.** Cleartext secrets in config files are encrypted on first start;
     values that look scrambled are encrypted, not broken. Prefer `process.env.NAME` references.
-11. **Verify against a running instance** with the smoke test (and curl) before declaring done.
+11. **Verify against a running instance** with the smoke test (and curl) before declaring done, and finish
+    with the hand-over report in `reviewing-a-plugin.md`. A passing test is not a security review; say so.
 12. Check `CHANGELOG.md` before relying on older examples: contracts changed in v4, v6.0, v6.1
     and v6.3.
 

@@ -175,7 +175,7 @@ gateway's `lib/` into your plugin's directory and editing it ([schema.md](schema
 
 ## Gotchas
 
-- `plugin-generic`'s request paths and `modifyGroup` are written for a SCIM target (`plugin-loki`), and it does **not** map `getObj.attribute` on filters. If you rename attributes against a SCIM backend, map `getObj.attribute` with `endpointMapper('outbound', getObj.attribute, config.map.user)` before building the query string (and handle any mapping error as `invalidFilter` or drop/reject unmapped filter attributes).
+- `plugin-generic` maps filter attributes (`getObj.attribute`) and requested `attributes` to the target names, and group attributes (e.g. `displayName`) in `modifyGroup`. Filter attributes missing from the map are passed through unchanged. Its request paths and PATCH bodies are written for a SCIM target (`plugin-loki`); adapt them for other APIs.
 - `roles` must be mapped as `roles.value` (array) or `complexArray`; a delete operation on roles is
   rejected by the mapper.
 - Remove mappings whose endpoint preconditions are not met (e.g. Entra ID `signInActivity` needs P1/P2).

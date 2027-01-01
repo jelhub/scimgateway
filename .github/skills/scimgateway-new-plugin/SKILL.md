@@ -51,8 +51,11 @@ Reference docs (read before writing code, do not rely on memory):
    [testing.md](../../../docs/agents/testing.md#5-type-check-and-lint) (`bunx eslint --config eslint.config.js lib/plugin-<name>.ts`
    in the scimgateway repository, or filter `tsc --noEmit` to `lib/plugin-<name>.ts` in installed-package projects).
 7. **Hand over**: walk the definition-of-done checklist in section 8 of
-   [building-a-plugin.md](../../../docs/agents/building-a-plugin.md), stop the processes you started, and tell the user which
-   attributes are supported, what was assumed, and how to start it (`import './lib/plugin-<name>.ts'` in `index.ts`).
+   [building-a-plugin.md](../../../docs/agents/building-a-plugin.md), stop the processes you started, and give the user the
+   hand-over report from [reviewing-a-plugin.md](../../../docs/agents/reviewing-a-plugin.md): endpoint calls per handler,
+   permissions needed, supported attributes, assumptions, test evidence, and how to start it
+   (`import './lib/plugin-<name>.ts'` in `index.ts`). Point the user to the review checklist there: the plugin must be
+   reviewed by a person before it provisions real identities.
 
 ## Installed-package projects
 

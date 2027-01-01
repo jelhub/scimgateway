@@ -16,6 +16,7 @@ Start with AGENTS.md, then load only the docs your task needs. The usual agent t
 - [Configuration](docs/agents/configuration.md): config file, secrets, gateway auth, logging
 - [Plugin template](docs/agents/plugin-template.md): runnable REST plugin skeleton ([code](docs/agents/plugin-template.ts), [config](docs/agents/plugin-template.json))
 - [Testing](docs/agents/testing.md): smoke test script ([scim-smoke-test.ts](docs/agents/scim-smoke-test.ts)), mocks, curl, bun tests
+- [Reviewing a plugin](docs/agents/reviewing-a-plugin.md): agent hand-over report and human review checklist before production
 - [Troubleshooting](docs/agents/troubleshooting.md): symptom-to-cause table, debugging workflow, patterns not to copy
 
 ## Agent skills

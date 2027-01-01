@@ -55,5 +55,5 @@
   report success. Use parameterized queries and let errors throw.
 - `plugin-mssql` reads `ctx.request.header.authorization` for PassThrough; the current shape is
   `ctx.headers.get('authorization')`.
-- `plugin-generic` checks `response.statusCode > 399` after `doRequest`; HelperRest already throws for those.
+- `plugin-generic` checks `response.statusCode > 399` after `doRequest`; HelperRest already throws for those (harmless).
 - Pre-v6.1 plugins used a dynamic-import initialization block; use the static block.
