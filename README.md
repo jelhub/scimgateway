@@ -11,7 +11,9 @@
 
 SCIM Gateway is an identity integration gateway that translates **SCIM 1.1 and SCIM 2.0** requests into endpoint-specific protocols such as **REST, SQL, NoSQL, LDAP and SOAP**.
 
-**AI coding agents:** read [AGENTS.md](AGENTS.md) first. It points to the agent docs in [docs/agents/](docs/agents/) for building, configuring and debugging plugins. Setup for your agent: [Using an AI Coding Agent](#using-an-ai-coding-agent).
+**Build integrations with an AI coding agent.** No connector for your system? Point an AI coding agent (GitHub Copilot, Claude Code, OpenAI Codex, ...) at your endpoint's API documentation. SCIM Gateway ships the knowledge the agent needs — a plugin API reference with handler contracts, a tested template, a smoke test and step-by-step skills — so it can build, test and debug a plugin for your own endpoint. See [Using an AI Coding Agent](#using-an-ai-coding-agent).
+
+*AI coding agents: read [AGENTS.md](AGENTS.md) first.*
 
 SCIM With Your Own Intelligence!
 
@@ -45,11 +47,20 @@ SCIM With Your Own Intelligence!
   - [Azure Relay](#azure-relay)
   - [Gateway Chaining](#gateway-chaining)
 - [Security Checklist](#security-checklist)
+- [Operations and High Availability](#operations-and-high-availability)
+  - [Health Checks](#health-checks)
+  - [Monitoring and Alerts](#monitoring-and-alerts)
+  - [Endpoint Outages and Retries](#endpoint-outages-and-retries)
+  - [Retries and Idempotency](#retries-and-idempotency)
+  - [Running Several Instances](#running-several-instances)
+  - [Shutdown](#shutdown)
+  - [Large Directories](#large-directories)
 - [Identity Provider Integration](#identity-provider-integration)
   - [Microsoft Entra ID as IdP](#microsoft-entra-id-as-idp)
   - [Symantec/Broadcom Identity Manager as IdP](#symantecbroadcom-identity-manager-as-idp)
 - [Entra ID Provisioning Plugin](#entra-id-provisioning-plugin)
   - [Entra ID App Registration](#entra-id-app-registration)
+  - [Least Privilege](#least-privilege)
   - [Plugin Configuration](#plugin-configuration)
   - [Using with Symantec/Broadcom (ConnectorXpress)](#using-with-symantecbroadcom-connectorxpress)
 - [API Gateway](#api-gateway)
@@ -845,6 +856,70 @@ Before exposing a gateway outside your own machine:
 - **Keep secrets out of files you share.** Cleartext secrets are encrypted on first start; prefer `process.env.*` references ([Secrets from External Sources](#secrets-from-external-sources)) and set `SEED` when encrypted files move between machines or containers.
 - **Know the unauthenticated paths.** `/ping` and the OAuth discovery documents need no credentials, and neither does `/pub/api` (`publicApi`): a plugin that implements it must do its own access control.
 - **The log stream contains provisioning data.** `/logger` requires authentication; give log readers a `readOnly` credential.
+- **Grant the endpoint account least privilege.** The gateway can do whatever its endpoint credentials allow. For the Entra ID plugin, see [Least Privilege](#least-privilege) (Read vs ReadWrite Graph permissions, separating provisioning from admin operations).
+
+---
+
+## Operations and High Availability
+
+What to expect from a running gateway, and how to operate it in production.
+
+### Health Checks
+
+- **Liveness:** `GET /ping` returns `200 hello` without authentication. It shows the process is up; it does not contact the endpoint.
+- **End to end:** an authenticated `GET /Users?count=1&attributes=id` runs the plugin and makes one endpoint call. Use a `readOnly` credential for it.
+
+The shipped Docker files restart the container on failure (`restart: on-failure:3`) but define no health check. The image (`oven/bun:slim`) has no `curl`, so use Bun, e.g. in `docker-compose.yml`:
+
+```yaml
+healthcheck:
+  test: ["CMD", "bun", "-e", "fetch('http://localhost:8880/ping').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+  interval: 30s
+  timeout: 5s
+  retries: 3
+```
+
+### Monitoring and Alerts
+
+- **Request log:** every request is logged as one JSON line (`logs/<plugin>.log`, or stdout with `log.colorize: false`) with `status`, `durationMs`, `method`, `url`, `clientIp`, `baseEntity` and the request/response bodies. Errors are logged at `error` level, 404 at `warn`. Feed the file to your log platform and alert on `level: error` and on `durationMs`.
+- **Personal data in logs:** at `info` level, request and response bodies are logged; passwords and tokens are masked, other attributes are not (add names with `log.customMasking`). Use level `warn` or `error` if normal provisioning traffic must not be stored.
+- **Rotation:** `log.maxSize` (MB) and `log.maxFiles`.
+- **Live view:** `/logger` streams the log to a browser or client ([Remote Log Subscription](#remote-log-subscription)).
+- **Email alerts:** `email.emailOnError` sends a mail on errors, at most one per `sendInterval` minutes (default 15) ([Email Notifications](#email-notifications)).
+
+### Endpoint Outages and Retries
+
+- The gateway does not queue requests. If the endpoint cannot be reached, the request fails and the error is returned to the identity provider, which retries according to its own policy (Entra ID retries and may put the application in quarantine after repeated failures).
+- Plugins using `HelperRest` retry automatically: connection refused, DNS failure and timeouts fail over to the next URL in `connection.baseUrls`; HTTP 504 and expired OAuth tokens are retried; HTTP 429 waits for `Retry-After` before retrying.
+- Endpoint requests are aborted after `idleTimeout` - 1 seconds (default 119), so a slow endpoint produces an error before the client connection times out.
+
+### Retries and Idempotency
+
+Identity providers resend requests after timeouts and errors. The gateway makes the common cases safe to repeat:
+
+- Adding a user to a group it is already a member of, or removing a non-member, is not an error.
+- Creating a user or group that already exists returns `409` when the plugin maps the endpoint's duplicate error (as `plugin-loki` and `plugin-generic` do), so the identity provider can match the existing object instead of creating a second one.
+- Deleting a user first removes it from its groups; removal failures do not stop the delete.
+
+### Running Several Instances
+
+A gateway instance keeps no provisioning data of its own; the endpoint is the source of truth. Several instances can run behind a load balancer, or share one Azure Relay connection (round-robin), with the same configuration. Keep in mind:
+
+- **Encrypted configuration:** secrets are encrypted with a key that includes the machine id. Set the same `SEED` environment variable on all instances, or use `process.env.*` references.
+- **Gateway-issued OAuth tokens** (`bearerOAuth`, `POST /oauth/token`) are kept in the memory of the instance that issued them. Prefer `bearerToken` or `bearerJwt` (stateless), or use sticky sessions.
+- **Paging through Microsoft Graph** (`plugin-entra-id`) caches next-page links in the instance's memory for 5 minutes. Sticky sessions keep a paged read on one instance.
+- **Brute-force protection** counts failed logins per client IP per instance.
+- `plugin-loki` in memory mode is for testing only; each instance has its own data.
+
+### Shutdown
+
+On `SIGTERM` / `SIGINT` the gateway stops accepting requests, gives in-flight requests a short grace period (about half a second, at most two seconds) and exits. A request still running is cut off and retried by the identity provider. `index.ts` runs under `dumb-init` in the Docker image, so signals reach the process.
+
+### Large Directories
+
+- The gateway asks for a user's groups with `getGroups` (`members.value eq <id>`), 200 groups per page, for every user returned without a `groups` attribute, up to 5 users in parallel. For large directories, return `groups` on users from the plugin when the endpoint can provide them, or `groups: []` if groups are not used.
+- Filters combining conditions with `and` / `or` are split into simple queries, 5 in parallel.
+- Use paging (`startIndex`/`count`, or cursors) for full exports; the default page size is 200.
 
 ---
 
@@ -944,6 +1019,54 @@ The `baseEntity` parameter enables multi-tenant setups — create multiple endpo
 > For full access to admin users, assign the `Global Administrator` role. The `User Administrator` role has limitations on users with admin roles.
 
 > Note, if MFA, PIM, and Access Package `management` is not required, `ReadWrite` can be replaced with `Read`. **Remove any mapping configuration whose conditions are not met** — The minimum `Read` permissions are validated at startup.
+
+### Least Privilege
+
+The plugin can do exactly what its Graph permissions allow, so scope the permissions to what you need. Access is enforced by Entra ID, not by the plugin.
+
+**Grant `Read` where no management is needed.** At startup the plugin checks read access for each mapped feature and deactivates a feature it cannot read (logged as a warning). With a `Read` permission the feature is readable, and every change is refused by Microsoft Graph (HTTP 403, returned to the client).
+
+| Feature | Mapping | Read only | Manage |
+|---|---|---|---|
+| Sign-in activity | `map.user.signInActivity` | `AuditLog.Read.All` (Entra ID Premium) | — (read-only attribute) |
+| MFA status / MFA reset | `map.user.mfa` | `UserAuthenticationMethod.Read.All` | `UserAuthenticationMethod.ReadWrite.All` ¹ |
+| PIM eligible roles | `map.user.roles` | `RoleEligibilitySchedule.Read.Directory` (P2 or Governance) | `RoleEligibilitySchedule.ReadWrite.Directory` |
+| Permanent roles | `map.user.roles` | `RoleManagement.Read.Directory` | `RoleManagement.ReadWrite.Directory` |
+| Access packages | `map.user.entitlements` | `EntitlementManagement.Read.All` | `EntitlementManagement.ReadWrite.All` |
+
+¹ MFA reset also requires read access to PIM eligible roles, because the plugin must verify the user holds no high-privilege role.
+
+**Built-in safeguards.** Regardless of permissions, the plugin refuses to reset MFA for users holding a high-privilege role (Global Administrator, Privileged Role Administrator, Privileged Authentication Administrator, Authentication Administrator), and refuses to remove those roles.
+
+**Separate duties with two app registrations.** A gateway credential is either read-write or `readOnly`; it cannot be limited to some operations. To let the provisioning IdP manage users and groups while only an admin process can change roles or reset MFA, use two `baseEntity` entries, each connecting with its own `clientId` (a separate Entra ID app registration with its own Graph API permissions), and restrict each gateway credential to one of them with `baseEntities`:
+
+```json
+{
+  "scimgateway": {
+    "auth": {
+      "bearerToken": [
+        { "token": "process.env.IDP_TOKEN", "readOnly": false, "baseEntities": ["provisioning"] },
+        { "token": "process.env.ADMIN_TOKEN", "readOnly": false, "baseEntities": ["admin"] }
+      ]
+    }
+  },
+  "endpoint": {
+    "entity": {
+      "provisioning": {
+        "connection": { "baseUrls": [], "auth": { "type": "oauth", "options": { "azureTenantId": "<tenant-id>", "clientId": "<provisioning-app-id>", "clientSecret": "process.env.PROVISIONING_SECRET" } } }
+      },
+      "admin": {
+        "connection": { "baseUrls": [], "auth": { "type": "oauth", "options": { "azureTenantId": "<tenant-id>", "clientId": "<admin-app-id>", "clientSecret": "process.env.ADMIN_SECRET" } } }
+      }
+    }
+  }
+}
+```
+
+- The provisioning app registration (`<provisioning-app-id>`) gets the base user/group permissions and only `Read` permissions for roles, MFA and access packages. The IdP uses `https://<host>/provisioning/Users`. Its credential is `readOnly: false` because it must create and update users and groups; role, MFA and access package changes are refused by Graph because its app registration only has `Read` for those.
+- The admin app registration (`<admin-app-id>`) also gets the `ReadWrite` permissions it needs. Only the admin credential can reach `https://<host>/admin/...`.
+- Give callers that only read (reporting, log collection) a `readOnly` credential.
+- Assign the `Global Administrator` role to an app registration only if it must manage users that hold admin roles; otherwise `User Administrator` is enough.
 
 ### Plugin Configuration
 
@@ -1065,7 +1188,7 @@ SCIM Gateway ships guidance that lets an AI coding agent (GitHub Copilot, Claude
 | File / folder | Content |
 |---|---|
 | `AGENTS.md` | Entry point: what the project is, rules for agents, which doc to read for which task |
-| `docs/agents/` | Plugin recipe, handler contracts, request flow, HelperRest, schema, configuration, troubleshooting, a plugin template and a SCIM smoke-test script |
+| `docs/agents/` | Plugin recipe, handler contracts, request flow, HelperRest, schema, configuration, troubleshooting, a review checklist, a plugin template and a SCIM smoke-test script |
 | Agent Skills | Type `/` in agent chat to list and start available skills: `/scimgateway-new-plugin`, `/scimgateway-debug-plugin`, `/scimgateway-schema` (step-by-step procedures) |
 
 **Setup.** After `bun install scimgateway`, the `postinstall` script copies these into your project:
@@ -1087,7 +1210,14 @@ My plugin-acme returns 404 when Entra ID provisions users. Find out why and fix 
 Publish our custom attributes badgeNumber and costCenter in the SCIM schema for plugin-acme.
 ```
 
-The agent will first ask about your endpoint (API docs, authentication, user id, attributes, groups), then build `lib/plugin-<name>.ts` + `config/plugin-<name>.json` and verify it with the smoke test.
+**What a session looks like:**
+
+1. **Questions.** The agent asks about your endpoint before writing code: API docs, how the gateway authenticates to it, the unique user id and login attribute, which attributes to support, paging, delete or disable, groups, plugin name and port. It does not guess API paths or credentials.
+2. **Build.** It creates `lib/plugin-<name>.ts` + `config/plugin-<name>.json` from the closest example or the template, implementing the handlers step by step.
+3. **Test.** It starts the plugin and runs the SCIM smoke test (`docs/agents/scim-smoke-test.ts`) against your sandbox endpoint, or against a mock of the API if no sandbox is available, and fixes what fails.
+4. **Hand-over.** It reports which endpoint calls each operation makes, the permissions the endpoint account needs, the assumptions it made, and the test results.
+
+**Review before production.** A passing smoke test shows the plugin speaks SCIM correctly; it is not a security review. Have a person review the hand-over report and the code with the checklist in [docs/agents/reviewing-a-plugin.md](docs/agents/reviewing-a-plugin.md) (least-privilege endpoint account, secrets, delete behavior, injection, error handling), and test with your real identity provider in a test environment first.
 
 Note: `docs/agents/`, the skills and the example `lib/plugin-*.ts` files are overwritten on every install. Keep your own plugins under your own prefix (e.g. `plugin-acme`).
 

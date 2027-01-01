@@ -1,8 +1,16 @@
 # Change Log
 
+### v6.3.3
+**[Fixed]**
+- `plugin-generic` fixed some filter issues.
+
+**[Improved]**
+- `plugin-loki` and `plugin-mongodb` now support presence of filtering e.g., `filter=xxx pr` and `filter=xxx not pr`
+- AI Coding Agent documentation updated
+
+
 ### v6.3.2
 **[Improved]**
-
 **Using an AI Coding Agent**
 
 SCIM Gateway ships guidance that lets an AI coding agent (GitHub Copilot, Claude Code, OpenAI Codex, Cursor, ...) build, test and debug a plugin for your endpoint:
