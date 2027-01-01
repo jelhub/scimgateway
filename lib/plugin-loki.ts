@@ -124,6 +124,14 @@ scimgateway.getUsers = async (baseEntity, getObj, attributes, ctx) => {
         getObj.operator = '$regex'
         getObj.value = new RegExp(`.*${getObj.value}$`, 'i')
         break
+      case 'pr':
+        getObj.operator = '$nin'
+        getObj.value = [undefined, null, '']
+        break
+      case 'not pr':
+        getObj.operator = '$in'
+        getObj.value = [undefined, null, '']
+        break
       default:
         if (!validFilterOperators.includes(getObj.operator)) {
           const err = new Error(`${action} error: filter operator '${getObj.operator}' is not valid, valid operators for this endpoint are: ${validFilterOperators}` + ',co,ge,le,sw,ew')
@@ -322,6 +330,14 @@ scimgateway.getGroups = async (baseEntity, getObj, attributes, ctx) => {
       case 'ew':
         getObj.operator = '$regex'
         getObj.value = new RegExp(`.*${getObj.value}$`, 'i')
+        break
+      case 'pr':
+        getObj.operator = '$nin'
+        getObj.value = [undefined, null, '']
+        break
+      case 'not pr':
+        getObj.operator = '$in'
+        getObj.value = [undefined, null, '']
         break
       default:
         if (!validFilterOperators.includes(getObj.operator)) {
