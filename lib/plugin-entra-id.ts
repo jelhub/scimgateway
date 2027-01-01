@@ -8,7 +8,7 @@
 // Prereq:  Entra ID configuration:
 //          Entra Application key defined (clientsecret). Other options are upload a certificate or configure "Federated Identity Credentials"
 //          plugin-entra-ad.json configured with corresponding clientid and clientsecret (or certificate/federated identity credentials)
-//          Application permission: Directory.ReadWriteAll and Organization.ReadWrite.All
+//          Application permission: Directory.ReadWrite.All and Organization.ReadWrite.All
 //          Application must be member of "User Account Administrator" or "Global administrator"
 //
 // Notes: For Symantec/Broadcom/CA Provisioning - Use ConnectorXpress, import metafile
@@ -25,7 +25,7 @@
 //          - 'map.user.entitlements' relates to Licenses and Access Packages. Access Packages requires API permissions 'EntitlementManagement.ReadWrite.All' 
 //          - 'map.user.roles relates to standard permanent roles and PIM permanent and eligible roles.
 //            PIM is included on tenant having P2 or Governance License and requires following API permissions:
-//            - PIM eligible roles requires API permissions 'RoleEligiblitySchedule.ReadWrite.All'
+//            - PIM eligible roles requires API permissions 'RoleEligibilitySchedule.ReadWrite.Directory'
 //            - PIM permanent roles requires API permissions 'RoleManagement.ReadWrite.Directory'
 //          - Remove mapping if conditions not met or consider using only 'Read' if no management needed
 //
@@ -140,7 +140,7 @@ if (!groupAttributes.includes('members.value')) groupAttributes.push('members.va
 
 // check if signinActivity and PIM eligible roles can be used and update permission accordingly
 // signInActivity requires Entra ID Premium license and API permissions: 'AuditLog.Read.All'.
-// PIM eligible roles requires either Entra ID P2 or Governance License and API permissions: 'RoleEligiblitySchedule.ReadWrite.All'
+// PIM eligible roles requires either Entra ID P2 or Governance License and API permissions: 'RoleEligibilitySchedule.Read.Directory' (read) or 'RoleEligibilitySchedule.ReadWrite.Directory' (manage)
 ;(async () => {
   for (const baseEntity in config.entity) {
     try {
@@ -195,7 +195,7 @@ if (!groupAttributes.includes('members.value')) groupAttributes.push('members.va
         permission[baseEntity].accessPackage = true
       } else {
         permission[baseEntity].accessPackage = false
-        if (mapAttributesTo.includes('roles')) scimgateway.logWarn(baseEntity, `IGA Access Packages functionality has been deactivated because it requires minimum API permission 'EntitlementManagement.Read.All'`)
+        if (mapAttributesTo.includes('entitlements')) scimgateway.logWarn(baseEntity, `IGA Access Packages functionality has been deactivated because it requires minimum API permission 'EntitlementManagement.Read.All'`)
       }
       if (mfaResult.status === 'fulfilled') {
         permission[baseEntity].mfa = true
