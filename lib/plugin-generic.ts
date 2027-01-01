@@ -14,7 +14,10 @@
 //       * Include logic for target endpoints with or without pagination support.
 //       * Support OData endpoints.
 //       * Support allowListing to filter out objects that should not be included.
-//   - modifyGroup() is currently hardcoded for the SCIM endpoint and must be updated to reflect the configured endpoint.
+//   - Filter attributes and requested attributes are mapped to the target names using map.user/group
+//     (e.g. client "Firstname" => target "name.givenName"); unmapped filter attributes are passed through.
+//   - Request paths and PATCH bodies (modifyUser/modifyGroup) are built for a SCIM target endpoint
+//     and must be updated if the target endpoint is not SCIM.
 //
 //   endpointMapper supports 'valueMap'. Example configuration:
 //
@@ -61,6 +64,16 @@ const isAllowlistingGroup = config.map?.group
   ? Object.values(config.map.group).some((item: any) => typeof item.valueMap === 'object' && Object.keys(item.valueMap).length > 0)
   : false
 
+// builds the URL-encoded filter query parameter for the target endpoint
+// attributes not included in the map are passed through unchanged (e.g. externalId) and the target endpoint decides
+const endpointFilter = (getObj: Record<string, any>, map: Record<string, any>): string => {
+  let attr = getObj.attribute
+  const [mappedAttr, err] = scimgateway.endpointMapper('outbound', getObj.attribute, map)
+  if (!err && mappedAttr) attr = mappedAttr
+  const filter = ['pr', 'not pr'].includes(getObj.operator) ? `${attr} ${getObj.operator}` : `${attr} ${getObj.operator} "${getObj.value}"`
+  return `filter=${encodeURIComponent(filter)}`
+}
+
 // =================================================
 // getUsers
 // =================================================
@@ -75,24 +88,25 @@ scimgateway.getUsers = async (baseEntity, getObj, attributes, ctx) => {
   let options: Record<string, any> = {}
 
   // start mandatory if-else logic
+  const attrsParam = attrs.length > 0 ? `attributes=${attrs.join()}` : ''
   if (getObj.operator) {
-    if (getObj.operator === 'eq' && ['id', 'userName', 'externalId'].includes(getObj.attribute)) {
-      // mandatory - unique filtering - single unique user to be returned - correspond to getUser() in versions < 4.x.x
-      if (getObj.attribute === 'id') path = `/Users/${getObj.value}?attributes=${attrs.join()}` // GET /Users/bjensen?attributes=
-      else path = `/Users?filter=${getObj.attribute} eq "${getObj.value}"${(attrs.length > 0) ? '&attributes=' + attrs.join() : ''}` // GET /Users?filter=userName eq "bjensen"&attributes=userName,active,name.givenName,name.familyName,name.formatted,title,emails,phoneNumbers,entitlements
-    } else if (getObj.operator === 'eq' && getObj.attribute === 'group.value') {
-      // optional - only used when groups are member of users, not default behavior - correspond to getGroupUsers() in versions < 4.x.x
-      path = `/Users?filter=${getObj.attribute} eq "${getObj.value}"${(attrs.length > 0) ? '&attributes=' + attrs.join() : ''}`
+    if (getObj.operator === 'eq' && getObj.attribute === 'id') {
+      // mandatory - unique filtering on id - single unique user to be returned
+      path = `/Users/${encodeURIComponent(getObj.value)}${attrsParam ? '?' + attrsParam : ''}` // GET /Users/bjensen?attributes=
+    } else if (getObj.operator === 'eq' && ['userName', 'externalId'].includes(getObj.attribute)) {
+      // mandatory - unique filtering on userName/externalId - single unique user to be returned
+      // e.g. GET /Users?filter=userName eq "bjensen"&attributes=userName,active,name.givenName
+      path = `/Users?${endpointFilter(getObj, config.map.user)}${attrsParam ? '&' + attrsParam : ''}`
     } else {
-      // optional - simpel filtering
-      path = `/Users?filter=${getObj.attribute} ${getObj.operator} "${getObj.value}"${(attrs.length > 0) ? '&attributes=' + attrs.join() : ''}`
+      // optional - simple filtering on other attributes and operators
+      path = `/Users?${endpointFilter(getObj, config.map.user)}${attrsParam ? '&' + attrsParam : ''}`
     }
   } else if (getObj.rawFilter) {
     // optional - advanced filtering having and/or/not - use getObj.rawFilter
     throw new Error(`${action} error: not supporting advanced filtering: ${getObj.rawFilter}`)
   } else {
-    // mandatory - no filtering (!getObj.operator && !getObj.rawFilter) - all users to be returned - correspond to exploreUsers() in versions < 4.x.x
-    path = `/Users${(attrs.length > 0 ? '?attributes=' + attrs.join() : '')}`
+    // mandatory - no filtering (!getObj.operator && !getObj.rawFilter) - all users to be returned
+    path = `/Users${attrsParam ? '?' + attrsParam : ''}`
   }
   if (getObj.and || getObj.or) {
     // plugin have enabled 'scimgateway.pluginAndOrFilterEnabled' and the query includes an additonal and/or getObj that must to be handled and combined with the initial getObj
@@ -238,7 +252,7 @@ scimgateway.deleteUser = async (baseEntity, id, ctx) => {
   scimgateway.logDebug(baseEntity, `handling ${action} id=${id} passThrough=${ctx ? 'true' : 'false'}`)
 
   const method = 'DELETE'
-  const path = `/Users/${id}`
+  const path = `/Users/${encodeURIComponent(id)}`
   const body = null
 
   try {
@@ -262,7 +276,7 @@ scimgateway.modifyUser = async (baseEntity, id, attrObj, ctx) => {
   const [targetObj] = scimgateway.endpointMapper('outbound', attrObj, config.map.user)
 
   const method = 'PATCH'
-  const path = `/Users/${id}`
+  const path = `/Users/${encodeURIComponent(id)}`
   let body = targetObj
 
   if (config.entity[baseEntity].scimVersion && config.entity[baseEntity].scimVersion !== '1.1') { // scim 2.0 endpoint
@@ -307,30 +321,33 @@ scimgateway.getGroups = async (baseEntity, getObj, attributes, ctx) => {
   let options: Record<string, any> = {}
 
   // mandatory if-else logic - start
+  const attrsParam = attrs.length > 0 ? `attributes=${attrs.join()}` : ''
   if (getObj.operator) {
-    if (getObj.operator === 'eq' && ['id', 'displayName', 'externalId'].includes(getObj.attribute)) {
-      // mandatory - unique filtering - single unique user to be returned
+    if (getObj.operator === 'eq' && getObj.attribute === 'id') {
+      // mandatory - unique filtering on id - single unique group to be returned
+      path = `/Groups/${encodeURIComponent(getObj.value)}${attrsParam ? '?' + attrsParam : ''}`
+    } else if (getObj.operator === 'eq' && ['displayName', 'externalId'].includes(getObj.attribute)) {
+      // mandatory - unique filtering on displayName/externalId - single unique group to be returned
       if (getObj.attribute === 'displayName') {
         const [obj, err] = scimgateway.endpointMapper('outbound', { displayName: getObj.value }, config.map.group)
         if (err && err.message.includes('displayName.valueMap')) return ret // valueMap configured for object having mapTo=displayName and value not allowlisted
         getObj.value = obj.displayName
       }
-      if (getObj.attribute === 'id') path = `/Groups/${getObj.value}?attributes=${attrs.join()}` // GET /Users/bjensen?attributes=
-      else path = `/Groups?filter=${getObj.attribute} eq "${getObj.value}"${(attrs.length > 0) ? '&attributes=' + attrs.join() : ''}` // GET /Users?filter=userName eq "bjensen"&attributes=userName,active,name.givenName,name.familyName,name.formatted,title,emails,phoneNumbers,entitlements
+      path = `/Groups?${endpointFilter(getObj, config.map.group)}${attrsParam ? '&' + attrsParam : ''}`
     } else if (getObj.operator === 'eq' && getObj.attribute === 'members.value') {
-      // mandatory - return all groups the user 'id' (getObj.value) is member of - correspond to getGroupMembers() in versions < 4.x.x
+      // mandatory - return all groups the user 'id' (getObj.value) is member of
       // Resources = [{ id: <id-group>> , displayName: <displayName-group>, members [{value: <id-user>}] }]
-      path = `/Groups?filter=${getObj.attribute} eq "${getObj.value}"${(attrs.length > 0) ? '&attributes=' + attrs.join() : ''}`
+      path = `/Groups?${endpointFilter(getObj, config.map.group)}${attrsParam ? '&' + attrsParam : ''}`
     } else {
-      // optional - simpel filtering
-      path = `/Groups?filter=${getObj.attribute} eq "${getObj.value}"${(attrs.length > 0) ? '&attributes=' + attrs.join() : ''}`
+      // optional - simple filtering on other attributes and operators
+      path = `/Groups?${endpointFilter(getObj, config.map.group)}${attrsParam ? '&' + attrsParam : ''}`
     }
   } else if (getObj.rawFilter) {
     // optional - advanced filtering having and/or/not - use getObj.rawFilter
     throw new Error(`${action} error: not supporting advanced filtering: ${getObj.rawFilter}`)
   } else {
-    // mandatory - no filtering (!getObj.operator && !getObj.rawFilter) - all groups to be returned - correspond to exploreGroups() in versions < 4.x.x
-    path = `/Groups${(attrs.length > 0 ? '?attributes=' + attrs.join() : '')}`
+    // mandatory - no filtering (!getObj.operator && !getObj.rawFilter) - all groups to be returned
+    path = `/Groups${attrsParam ? '?' + attrsParam : ''}`
   }
   if (getObj.and || getObj.or) {
     // plugin have enabled 'scimgateway.pluginAndOrFilterEnabled' and the query includes an additonal and/or getObj that must to be handled and combined with the initial getObj
@@ -478,7 +495,7 @@ scimgateway.deleteGroup = async (baseEntity, id, ctx) => {
   scimgateway.logDebug(baseEntity, `handling ${action} id=${id} passThrough=${ctx ? 'true' : 'false'}`)
 
   const method = 'DELETE'
-  const path = `/Groups/${id}`
+  const path = `/Groups/${encodeURIComponent(id)}`
   const body = null
 
   try {
@@ -499,47 +516,38 @@ scimgateway.modifyGroup = async (baseEntity, id, attrObj, ctx) => {
   const action = 'modifyGroup'
   scimgateway.logDebug(baseEntity, `handling ${action} id=${id} attrObj=${JSON.stringify(attrObj)} passThrough=${ctx ? 'true' : 'false'}`)
 
-  if (!attrObj.members && !attrObj.description) {
-    throw new Error(`${action} error: only supports modification of members and description`)
-  }
-  if (!Array.isArray(attrObj.members)) {
-    throw new Error(`${action} error: ${JSON.stringify(attrObj)} - correct syntax is { "members": [...] }`)
-  }
+  // attrObj.members = [{ value: <user id> }, { value: <user id>, operation: 'delete' }], other keys are group attributes to be changed
+  const members: Record<string, any>[] = Array.isArray(attrObj.members) ? attrObj.members : []
+  const membersToAdd = members.filter(m => m.value && m.operation !== 'delete').map((m) => { return { value: m.value } })
+  const membersToRemove = members.filter(m => m.value && m.operation === 'delete').map((m) => { return { value: m.value } })
 
-  const membersToAdd = attrObj.members.filter(m => m.value && m.operation !== 'delete').map((m) => { return { value: m.value } })
-  const membersToRemove = attrObj.members.filter(m => m.value && m.operation === 'delete').map((m) => { return { value: m.value } })
+  // group attributes (e.g. displayName) mapped to target endpoint names, including any valueMap
+  const groupAttrs = { ...attrObj }
+  delete groupAttrs.members
+  let targetAttrs: Record<string, any> = {}
+  if (Object.keys(groupAttrs).length > 0) {
+    const [obj, err] = scimgateway.endpointMapper('outbound', groupAttrs, config.map.group)
+    if (err) throw new Error(`${action} error: ${err.message}`) // not mapped or not allowlisted by valueMap
+    targetAttrs = obj
+  }
+  if (membersToAdd.length < 1 && membersToRemove.length < 1 && Object.keys(targetAttrs).length < 1) return null
 
-  // Note, below logic is hardcoded for the SCIM endpoint and must be updated to reflect the configured endpoint.
-  // Please see other plugins for how it can be implemented
-  let body: any = {}
+  // Note, below body is built for a SCIM target endpoint (e.g. plugin-loki), update if the target endpoint is not SCIM
+  let body: any
   if (config.entity[baseEntity].scimVersion && config.entity[baseEntity].scimVersion === '1.1') { // scim v1.1 endpoint
-    if (attrObj.members.length < 1) return null
-    body = { members: attrObj.members }
+    body = { ...targetAttrs }
+    if (membersToAdd.length > 0 || membersToRemove.length > 0) {
+      body.members = [...membersToAdd, ...membersToRemove.map(m => ({ ...m, operation: 'delete' }))]
+    }
   } else { // scim 2.0 endpoint
-    if (membersToAdd.length < 1 && membersToRemove.length < 1) return null
-    body = { Operations: [] }
-    if (membersToAdd.length > 0) {
-      body.Operations.push(
-        {
-          op: 'add',
-          path: 'members',
-          value: membersToAdd,
-        },
-      )
-    }
-    if (membersToRemove.length > 0) {
-      body.Operations.push(
-        {
-          op: 'remove',
-          path: 'members',
-          value: membersToRemove,
-        },
-      )
-    }
+    body = { schemas: ['urn:ietf:params:scim:api:messages:2.0:PatchOp'], Operations: [] }
+    if (membersToAdd.length > 0) body.Operations.push({ op: 'add', path: 'members', value: membersToAdd })
+    if (membersToRemove.length > 0) body.Operations.push({ op: 'remove', path: 'members', value: membersToRemove })
+    if (Object.keys(targetAttrs).length > 0) body.Operations.push({ op: 'replace', value: targetAttrs })
   }
 
   const method = 'PATCH'
-  const path = `/Groups/${id}`
+  const path = `/Groups/${encodeURIComponent(id)}`
 
   try {
     const response = await helper.doRequest(baseEntity, method, path, body, ctx)
