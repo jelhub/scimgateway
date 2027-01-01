@@ -406,6 +406,30 @@ describe('plugin-generic', async () => {
     expect(group.members[0].value).toBe('id-of-john.smith')
   })
 
+  test('getGroups filter with operator sw test', async () => {
+    const res = await fetchSCIM('GET', '/Groups?filter=displayName sw "GoGo"&attributes=displayName', undefined, options.std.headers)
+    expect(res.status).toBe(200)
+    expect(res.body.Resources.map((g: any) => g.id)).toContain('id-of-gogorest')
+  })
+
+  test('getUsers filter with operator co and special characters test', async () => {
+    const co = await fetchSCIM('GET', '/Users?filter=userName co "smith"&attributes=userName', undefined, options.std.headers)
+    expect(co.status).toBe(200)
+    expect(co.body.Resources.map((u: any) => u.id)).toEqual(['id-of-john.smith'])
+    const special = await fetchSCIM('GET', `/Users?filter=${encodeURIComponent('userName eq "a&b=c"')}&attributes=userName`, undefined, options.std.headers)
+    expect(special.status).toBe(200)
+    expect(special.body.totalResults).toBe(0)
+  })
+
+  test('modifyGroup displayName test', async () => {
+    const payload = { schemas: ['urn:ietf:params:scim:api:messages:2.0:PatchOp'], Operations: [{ op: 'replace', path: 'displayName', value: 'GoGoRestRenamed' }] }
+    const res = await fetchSCIM('PATCH', '/Groups/id-of-gogorest', payload, options.content.headers)
+    expect(res.status).toBe(204)
+    const get = await fetchSCIM('GET', '/Groups/id-of-gogorest', undefined, options.std.headers)
+    expect(get.body.displayName).toBe('GoGoRestRenamed')
+    expect(get.body.members.length).toBeGreaterThan(0) // members not touched
+  })
+
   test('deleteGroup test', async () => {
     const res = await fetchSCIM('DELETE', '/Groups/id-of-gogorest', undefined, options.std.headers)
     expect(res.status).toBe(204)
